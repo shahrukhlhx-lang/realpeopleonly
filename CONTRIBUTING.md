@@ -11,6 +11,7 @@ Review [Apache License 2.0](./LICENSE), especially sections 2 through 6, and the
 - Sign-off certifies the DCO. The public history includes the sign-off name, email and contribution indefinitely. Choose an appropriate public contact address. Never put secrets, private reports, pilot records or identity documents in the repository.
 - Disclose significant AI assistance and the tool, the human review performed, copied or adapted material, dependencies, versions, licences, patent constraints you know about and required notices. Check the provider terms and provenance. Leave out material you lack authority to license or whose origin cannot be resolved.
 - Include the test case, expected behavior and impact on published claims. Use synthetic examples. Report security problems privately through the service’s published security contact.
+- Everything here is public, so `scripts/check-public.mjs` refuses files outside the published path list and any private quote, internal tracking id, internal role name, private path, unpublished contact or secret; it runs on every push and pull request, and `sh scripts/install-hooks.sh` makes it run before each of your commits too. A hit that is not a leak (a negated or policy use) is lifted by one line in `PUBLIC_ALLOWLIST` with its reason, never by editing the rule.
 
 ## Attribution trailers (required on every commit)
 

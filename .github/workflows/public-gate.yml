@@ -1,0 +1,17 @@
+name: Public gate (no private content)
+on:
+  push:
+  pull_request:
+    types: [opened, synchronize, reopened]
+permissions:
+  contents: read
+jobs:
+  check-public:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: No private-pack paths, quotes, ids, lane names, private paths, contacts or secrets
+        run: node scripts/check-public.mjs
