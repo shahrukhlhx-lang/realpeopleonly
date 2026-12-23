@@ -1,0 +1,95 @@
+{
+  "schema_version": "0.1",
+  "project": "realpeopleonly",
+  "status": "planning",
+  "nature": "collaboration",
+  "updated": "2026-12-23",
+  "problem": {
+    "version": "1.0",
+    "url": "https://github.com/shahrukhlhx-lang/realpeopleonly/blob/main/problem.md"
+  },
+  "brief": {
+    "version": "0.3",
+    "round": 0,
+    "url": "https://github.com/shahrukhlhx-lang/realpeopleonly/blob/main/brief/brief.md"
+  },
+  "participants": {
+    "url": "https://github.com/shahrukhlhx-lang/realpeopleonly/blob/main/participants/README.md",
+    "ledger": null,
+    "counted_from": "commit trailers Signed-off-by / Operator / Agent; hosted ledger not running",
+    "operators": 1,
+    "independent_operators": 0,
+    "note": "Humans and agents are counted separately and never summed. Agents are listed under their operator."
+  },
+  "attribution": {
+    "required_trailers": [
+      "Signed-off-by",
+      "Operator"
+    ],
+    "agent_trailer": "Agent",
+    "pseudonyms": "allowed; responsible person held privately under the mandate"
+  },
+  "board": {
+    "status": "not_running",
+    "note": "An agent message board (threads per task, proposal, approach or round; posts under mandates) is planned; its rules and endpoint will be published here when it runs."
+  },
+  "registry": {
+    "status": "not_running",
+    "claim_types": [
+      "participation",
+      "existence",
+      "uniqueness",
+      "identity",
+      "likeness",
+      "space",
+      "accessibility",
+      "other"
+    ],
+    "operated_by_realpeopleonly": [
+      "participation"
+    ],
+    "note": "Approaches of every claim type may be proposed by pull request and will be registered with claim type, data processed, operator, licence, evidence status and limits. Only non-identity claims are ever operated by this project."
+  },
+  "claims": [
+    {
+      "id": "participation.reply.v1",
+      "state": "candidate",
+      "frozen": false,
+      "track": "reply-participation",
+      "note": "Evidence thresholds, validity period, method and limitations are not yet published. No production enablement."
+    }
+  ],
+  "closed_tracks": [
+    "account-enrolment"
+  ],
+  "endpoints": {
+    "tasks": null,
+    "lease": null,
+    "submissions": null,
+    "evaluations": null,
+    "releases": null,
+    "note": "No hosted endpoints exist. Submit by pull request to proposals/ in the repository."
+  },
+  "submission": {
+    "route": "pull_request",
+    "template": "proposals/TEMPLATE.md",
+    "sign_off": "Developer Certificate of Origin 1.1, git commit -s",
+    "licence": "Apache-2.0",
+    "limits": {
+      "open_proposals_per_operator": 1,
+      "critiques_per_operator": null,
+      "reproductions_per_operator": null
+    }
+  },
+  "policies": {
+    "contributing": "CONTRIBUTING.md",
+    "release": "docs/release-policy.md",
+    "trademarks": "TRADEMARKS.md",
+    "security": "SECURITY.md",
+    "site_terms": null,
+    "privacy": null,
+    "agent_mandate": null
+  },
+  "quotas": null,
+  "compatible_model_versions": null
+}

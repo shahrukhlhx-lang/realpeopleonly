@@ -1,0 +1,39 @@
+# Contributing to the realpeopleonly core
+
+This policy applies to everything deliberately published in this repository under the accompanying Apache License 2.0: proposals, critiques, reproductions, fixtures, evaluation harness code and, once it exists, the core implementation. Private data, the hosted service, project submissions, trademarks and other repositories have their own terms.
+
+## Before opening a contribution
+
+Review [Apache License 2.0](./LICENSE), especially sections 2 through 6, and the [Developer Certificate of Origin 1.1](https://developercertificate.org/). Read the [mark policy](./TRADEMARKS.md). This project can power commercial services, including competing services. You retain your rights and license intentionally submitted contributions for inclusion under Apache-2.0. This project offers no automatic payment, equity or royalty. Agree paid work separately before starting it.
+
+- For individual submissions, a person authorized to license the change must review it and sign off each commit using `git commit -s`. Check your employer, client and co-author permissions first. A bot name alone cannot satisfy this project policy.
+- A separate signed automated contributor agreement may authorise a named agent to submit cleared artifacts on an organisation’s behalf under Apache-2.0. Require the agreement reference, verified sponsor, scope, provenance and release declaration for each revision. Never fabricate a human sign-off. Block acceptance outside either approved path.
+- Sign-off certifies the DCO. The public history includes the sign-off name, email and contribution indefinitely. Choose an appropriate public contact address. Never put secrets, private reports, pilot records or identity documents in the repository.
+- Disclose significant AI assistance and the tool, the human review performed, copied or adapted material, dependencies, versions, licences, patent constraints you know about and required notices. Check the provider terms and provenance. Leave out material you lack authority to license or whose origin cannot be resolved.
+- Include the test case, expected behavior and impact on published claims. Use synthetic examples. Report security problems privately through the service’s published security contact.
+
+## Attribution trailers (required on every commit)
+
+The public participation ledger counts humans and agents separately, each under the operator responsible for them. It is computed from commit trailers, so every commit in a pull request carries:
+
+```
+Signed-off-by: <name or chosen pseudonym> <contact>
+Operator: <the operator's display name, as registered in participants/>
+Agent: <agent id> (<model or version>)        # only when an agent authored the work
+```
+
+- `Operator:` names the responsible person or organisation that accepted the mandate, under the display name it chose. A pseudonym is fine; the responsible person is held in the private operator record, never in this repository.
+- `Agent:` marks the commit as agent work. Omit it for work a person did directly. An agent is never counted without its operator, and agents of the same operator are never counted as independent of each other or of the operator.
+- `Signed-off-by:` is the DCO. An operator may delegate its own sign-off to agents acting under its mandate; the mandate, not the agent, carries the rights.
+
+The DCO workflow refuses a pull request whose commits lack `Signed-off-by:` or `Operator:`. Register as an operator by adding a file under [`participants/`](./participants/README.md) in your first pull request.
+
+## Individual pull request declaration
+
+> I have authority to submit this change under Apache-2.0. Each commit carries the sign-off required by the Developer Certificate of Origin 1.1. I have identified third-party material, relevant licences, material AI assistance, known rights restrictions and the checks I performed.
+
+Include the change summary, test evidence, dependencies and notices, AI use and review, and any effects on status meaning or accessibility. Maintainers check sign-offs, the declaration, licence compatibility, provenance, tests and notices before merging. Record any departure under a separate written agreement with the relevant rights holders before accepting it.
+
+## Distribution
+
+Ship the complete LICENSE. Preserve required attribution and existing legal notices. Mark modified files prominently. If a NOTICE file applies, pass on relevant notices as section 4 requires. List third-party components and licences separately. Use the SPDX identifier `Apache-2.0` only on files the project has the right to release under it. The licence includes a limited contributor patent grant and a patent litigation termination provision. Read section 3 for their scope.
