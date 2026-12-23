@@ -1,0 +1,7 @@
+# Hand-approved exceptions to scripts/check-public.mjs. One per line, with a reason:
+#   <RULE-ID> <path-glob> "<substring of the line>"   # why this is not a leak
+#   <RULE-ID> <path-glob> /<regex over the line>/      # same, by pattern
+# Negated and policy uses ("never put private reports in the repository") are judged here
+# by a person, never by the scanner. Keep this file short: every line is a decision.
+
+PUB-03 proposals/TEMPLATE.md "the harness or steps to run them"   # evaluation harness in the release-policy sense, not the internal role
