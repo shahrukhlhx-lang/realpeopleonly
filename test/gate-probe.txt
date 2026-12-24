@@ -1,0 +1,1 @@
+Throwaway probe: a commit without the Operator trailer must not be mergeable. Closed without merge.
