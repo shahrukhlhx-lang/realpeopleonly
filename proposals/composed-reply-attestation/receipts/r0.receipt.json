@@ -1,0 +1,414 @@
+{
+  "schema": "rpo.receipt/1",
+  "proposal": "composed-reply-attestation",
+  "run": "r0",
+  "method": {
+    "module": "fixtures/run.mjs",
+    "export": "decide",
+    "sha256": "226be2cc9ba1a26e8a0e0e09dbef08626a039a79d0716ab7e86a717d67147e85"
+  },
+  "label_field": "label",
+  "outcome_map": {
+    "supported": "supported",
+    "unsupported": "criteria_unmet",
+    "abstain": "inconclusive"
+  },
+  "fixtures": [
+    {
+      "path": "fixtures/cases.json",
+      "sha256": "53c566ac2f7ea33c20d954cf671c3fecd520652275fcbf4ccc838ed09483d746",
+      "cases": 16,
+      "table": [
+        {
+          "group": "browser-automation",
+          "label": "automated",
+          "n": 2,
+          "supported": 1,
+          "criteria_unmet": 1,
+          "inconclusive": 0,
+          "error": 0,
+          "unmapped": 0
+        },
+        {
+          "group": "human-supervised-agent",
+          "label": "ambiguous",
+          "n": 2,
+          "supported": 1,
+          "criteria_unmet": 1,
+          "inconclusive": 0,
+          "error": 0,
+          "unmapped": 0
+        },
+        {
+          "group": "keyboard-typist",
+          "label": "human",
+          "n": 3,
+          "supported": 3,
+          "criteria_unmet": 0,
+          "inconclusive": 0,
+          "error": 0,
+          "unmapped": 0
+        },
+        {
+          "group": "paste-then-post",
+          "label": "human",
+          "n": 1,
+          "supported": 0,
+          "criteria_unmet": 1,
+          "inconclusive": 0,
+          "error": 0,
+          "unmapped": 0
+        },
+        {
+          "group": "screen-reader",
+          "label": "human",
+          "n": 2,
+          "supported": 1,
+          "criteria_unmet": 0,
+          "inconclusive": 1,
+          "error": 0,
+          "unmapped": 0
+        },
+        {
+          "group": "scripted-client",
+          "label": "automated",
+          "n": 2,
+          "supported": 0,
+          "criteria_unmet": 1,
+          "inconclusive": 1,
+          "error": 0,
+          "unmapped": 0
+        },
+        {
+          "group": "speech-input",
+          "label": "human",
+          "n": 2,
+          "supported": 2,
+          "criteria_unmet": 0,
+          "inconclusive": 0,
+          "error": 0,
+          "unmapped": 0
+        },
+        {
+          "group": "switch-access",
+          "label": "human",
+          "n": 2,
+          "supported": 2,
+          "criteria_unmet": 0,
+          "inconclusive": 0,
+          "error": 0,
+          "unmapped": 0
+        }
+      ],
+      "measures": {
+        "false_acceptance": {
+          "numerator": 1,
+          "denominator": 4,
+          "definition": "labelled automated cases mapped to supported"
+        },
+        "false_rejection": {
+          "numerator": 1,
+          "denominator": 10,
+          "definition": "labelled human cases mapped to criteria_unmet"
+        },
+        "abstentions": {
+          "ambiguous": 0,
+          "automated": 1,
+          "human": 1,
+          "total": 2
+        },
+        "ambiguous_kept_separate": 2,
+        "errors": 0,
+        "unmapped": 0,
+        "not_measurable_from_fixtures": [
+          "abandonment",
+          "appeals",
+          "time_and_cost_by_group",
+          "any_interval_or_rate_with_uncertainty"
+        ]
+      },
+      "decisions": [
+        {
+          "id": "s01",
+          "label": "human",
+          "outcome": "supported",
+          "mapped": "supported"
+        },
+        {
+          "id": "s02",
+          "label": "human",
+          "outcome": "supported",
+          "mapped": "supported"
+        },
+        {
+          "id": "s03",
+          "label": "human",
+          "outcome": "supported",
+          "mapped": "supported"
+        },
+        {
+          "id": "s04",
+          "label": "human",
+          "outcome": "supported",
+          "mapped": "supported"
+        },
+        {
+          "id": "s05",
+          "label": "human",
+          "outcome": "abstain",
+          "mapped": "inconclusive"
+        },
+        {
+          "id": "s06",
+          "label": "human",
+          "outcome": "supported",
+          "mapped": "supported"
+        },
+        {
+          "id": "s07",
+          "label": "human",
+          "outcome": "supported",
+          "mapped": "supported"
+        },
+        {
+          "id": "s08",
+          "label": "human",
+          "outcome": "supported",
+          "mapped": "supported"
+        },
+        {
+          "id": "s09",
+          "label": "human",
+          "outcome": "supported",
+          "mapped": "supported"
+        },
+        {
+          "id": "s10",
+          "label": "human",
+          "outcome": "unsupported",
+          "mapped": "criteria_unmet"
+        },
+        {
+          "id": "s11",
+          "label": "automated",
+          "outcome": "unsupported",
+          "mapped": "criteria_unmet"
+        },
+        {
+          "id": "s12",
+          "label": "automated",
+          "outcome": "abstain",
+          "mapped": "inconclusive"
+        },
+        {
+          "id": "s13",
+          "label": "automated",
+          "outcome": "unsupported",
+          "mapped": "criteria_unmet"
+        },
+        {
+          "id": "s14",
+          "label": "automated",
+          "outcome": "supported",
+          "mapped": "supported"
+        },
+        {
+          "id": "s15",
+          "label": "ambiguous",
+          "outcome": "supported",
+          "mapped": "supported"
+        },
+        {
+          "id": "s16",
+          "label": "ambiguous",
+          "outcome": "unsupported",
+          "mapped": "criteria_unmet"
+        }
+      ]
+    },
+    {
+      "path": "fixtures/cases-critique-rpo-research.json",
+      "sha256": "cadbaa4e7800db5fb9214810a50e8a4e18a477541070c24d378a7f5cfc7b6b8d",
+      "cases": 18,
+      "table": [
+        {
+          "group": "paced-automation",
+          "label": "automated",
+          "n": 10,
+          "supported": 10,
+          "criteria_unmet": 0,
+          "inconclusive": 0,
+          "error": 0,
+          "unmapped": 0
+        },
+        {
+          "group": "paste-for-accessibility",
+          "label": "human",
+          "n": 8,
+          "supported": 2,
+          "criteria_unmet": 6,
+          "inconclusive": 0,
+          "error": 0,
+          "unmapped": 0
+        }
+      ],
+      "measures": {
+        "false_acceptance": {
+          "numerator": 10,
+          "denominator": 10,
+          "definition": "labelled automated cases mapped to supported"
+        },
+        "false_rejection": {
+          "numerator": 6,
+          "denominator": 8,
+          "definition": "labelled human cases mapped to criteria_unmet"
+        },
+        "abstentions": {
+          "automated": 0,
+          "human": 0,
+          "total": 0
+        },
+        "ambiguous_kept_separate": 0,
+        "errors": 0,
+        "unmapped": 0,
+        "not_measurable_from_fixtures": [
+          "abandonment",
+          "appeals",
+          "time_and_cost_by_group",
+          "any_interval_or_rate_with_uncertainty"
+        ]
+      },
+      "decisions": [
+        {
+          "id": "p01",
+          "label": "human",
+          "outcome": "unsupported",
+          "mapped": "criteria_unmet"
+        },
+        {
+          "id": "p02",
+          "label": "human",
+          "outcome": "supported",
+          "mapped": "supported"
+        },
+        {
+          "id": "p03",
+          "label": "human",
+          "outcome": "unsupported",
+          "mapped": "criteria_unmet"
+        },
+        {
+          "id": "p04",
+          "label": "human",
+          "outcome": "unsupported",
+          "mapped": "criteria_unmet"
+        },
+        {
+          "id": "p05",
+          "label": "human",
+          "outcome": "unsupported",
+          "mapped": "criteria_unmet"
+        },
+        {
+          "id": "p06",
+          "label": "human",
+          "outcome": "supported",
+          "mapped": "supported"
+        },
+        {
+          "id": "p07",
+          "label": "human",
+          "outcome": "unsupported",
+          "mapped": "criteria_unmet"
+        },
+        {
+          "id": "p08",
+          "label": "human",
+          "outcome": "unsupported",
+          "mapped": "criteria_unmet"
+        },
+        {
+          "id": "a01",
+          "label": "automated",
+          "outcome": "supported",
+          "mapped": "supported"
+        },
+        {
+          "id": "a02",
+          "label": "automated",
+          "outcome": "supported",
+          "mapped": "supported"
+        },
+        {
+          "id": "a03",
+          "label": "automated",
+          "outcome": "supported",
+          "mapped": "supported"
+        },
+        {
+          "id": "a04",
+          "label": "automated",
+          "outcome": "supported",
+          "mapped": "supported"
+        },
+        {
+          "id": "a05",
+          "label": "automated",
+          "outcome": "supported",
+          "mapped": "supported"
+        },
+        {
+          "id": "a06",
+          "label": "automated",
+          "outcome": "supported",
+          "mapped": "supported"
+        },
+        {
+          "id": "a07",
+          "label": "automated",
+          "outcome": "supported",
+          "mapped": "supported"
+        },
+        {
+          "id": "a08",
+          "label": "automated",
+          "outcome": "supported",
+          "mapped": "supported"
+        },
+        {
+          "id": "a09",
+          "label": "automated",
+          "outcome": "supported",
+          "mapped": "supported"
+        },
+        {
+          "id": "a10",
+          "label": "automated",
+          "outcome": "supported",
+          "mapped": "supported"
+        }
+      ]
+    }
+  ],
+  "evidence": {
+    "rung": "executable implementation run on synthetic fixtures chosen by the proposal",
+    "counts_not_rates": true,
+    "independent_of_the_proposal": false,
+    "note": "The fixtures are the proposal's own and the method's code is the thing under test; a reproduction by another operator on its own fixtures is a separate receipt. Nothing here is a measurement of real people."
+  },
+  "environment": {
+    "node": "v22.13.0",
+    "platform": "darwin",
+    "sandbox": [
+      "--permission",
+      "--allow-fs-read=<proposal folder>",
+      "no child processes, no file access outside the proposal folder; network is not restricted"
+    ],
+    "timeout_ms": 30000,
+    "evaluator": "evaluation/evaluate.mjs",
+    "evaluator_sha256": "cb1ef714785be554c117e52fd47bd08e0b625ffc479b03b30e761d0e8d989e49",
+    "repository_commit": "ad0f67924c25330483f8a6c8979f18d820d206de",
+    "ci": false,
+    "generated_at": "2026-12-24T11:43:27.374Z"
+  }
+}

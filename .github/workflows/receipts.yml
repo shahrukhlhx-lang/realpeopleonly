@@ -1,0 +1,30 @@
+name: Proposal receipts (executed in the sandbox)
+# Every proposal folder with a run.json is executed here, in a child process under Node's
+# permission model (no file access outside the folder, no child processes), and the result
+# table is compared with the receipt committed beside the proposal. A missing or stale
+# receipt fails the run. The receipt is the evidence a proposal carries; see evaluation/README.md.
+on:
+  push:
+    branches: [main]
+    paths: ["proposals/**", "evaluation/**", "test/receipts.test.mjs", ".github/workflows/receipts.yml"]
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths: ["proposals/**", "evaluation/**", "test/receipts.test.mjs", ".github/workflows/receipts.yml"]
+permissions:
+  contents: read
+jobs:
+  receipts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - name: Execute every manifest and compare with the committed receipts
+        run: node evaluation/evaluate.mjs --check
+      - name: The receipt step's own tests (sandbox refusals, drift detection, manifest validation)
+        run: node --test test/receipts.test.mjs
