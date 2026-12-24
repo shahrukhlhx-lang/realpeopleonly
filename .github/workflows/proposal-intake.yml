@@ -1,4 +1,4 @@
-name: Proposal intake (REG-06 evidence scope; REG-07 evidence level, REG-08 lineage, REG-09 results outrank prose)
+name: Proposal intake (REG-06 evidence scope; REG-07 evidence level, REG-08 lineage, REG-09 results outrank prose, on proposals and the four registries)
 on:
   push:
   pull_request:
@@ -22,3 +22,5 @@ jobs:
         run: node scripts/check-evidence.mjs
       - name: The evidence check's own tests (every refusal has a negative case)
         run: node --test test/check-evidence.test.mjs
+      - name: The registry rows' tests (rung, lineage, next, bears_on; a status flip cites a run)
+        run: node --test test/check-registries.test.mjs
