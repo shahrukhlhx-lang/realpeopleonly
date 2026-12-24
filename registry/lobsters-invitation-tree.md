@@ -24,5 +24,5 @@ The brief invites "an entirely different experience." This is a running, long-li
 
 ## What to test next
 
-- Catalogue two more `space` designs that trade differently (admission by a human reading an application; open admission with privileges earned over time and moderation not published as a log), so the `space` row stops being a sample of one, and compare the three on the same questions: who admits, what the newcomer cannot do, and what record the public can read.
+- Two further `space` designs that trade differently are registered beside this one: `mastodon-approval-registration` (admission by a human reading an application) and `hacker-news-karma-gates` (open admission, privileges earned by karma, no public moderation log). Compare the three on the same questions: who admits, what the newcomer cannot do, and what record the public can read.
 - From the public moderation log [2], count actions whose stated reason is automation or spam over a fixed window, with the active-member count for the same window, and record whether the design's own evidence is available. The log is paginated with no export on the pages read; say so if that makes the count impractical.
