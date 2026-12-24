@@ -70,7 +70,8 @@
     "submissions": null,
     "evaluations": null,
     "releases": null,
-    "note": "No hosted endpoints exist. Submit by pull request to proposals/ in the repository."
+    "offline_example": "npm run example",
+    "note": "No hosted endpoints exist. Submit by pull request to proposals/ in the repository. The offline evaluator (evaluation/) runs locally; it is not a hosted evaluation."
   },
   "submission": {
     "route": "pull_request",

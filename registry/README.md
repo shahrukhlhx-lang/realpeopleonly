@@ -4,12 +4,12 @@ Every approach to the problem that anyone brings, whether or not realpeopleonly 
 
 | Field | Rule |
 |---|---|
-| Claim type | One of `participation`, `existence`, `uniqueness`, `identity`, `likeness`, `space`, `accessibility`, `other`. |
+| Claim type | One of `participation` (a person took part in this action), `existence` (a person exists), `uniqueness` (one person, one account), `identity` (this named person), `likeness` (photo, voice, biometric), `space` (a design for a human-only place), `accessibility` (a case or a fallback), `declaration` (an agent or a program declares itself as automated, as in the IETF Web Bot Auth draft; the absence of a declaration is evidence of nothing about anyone; listed and compared like any other and never a claim about a person; added 2026-12-24), `other`. |
 | Data processed | Named categories, from the entry's own documentation. Biometric, government ID or likeness processing is flagged. |
 | Operator | Who runs it. `realpeopleonly` only for approaches with a release id; everything else names the third party and links out. |
 | Licence and provenance | Licence, source, versions, who submitted the entry and under which mandate. |
 | Evidence status | `registered` · `reproduced` · `compared` · `qualified` · `retired`. A new entry is `registered`. |
-| Limits | Required, non-empty: where it fails, whom it excludes, what it costs the person and the app. An entry without it is rejected (REG-01). Every sentence in this field about a third party's product or service is one of two things: a quotation from, or a close paraphrase with a numbered reference to, the operator's own documentation listed in the entry's § Sources with the date it was read; or a statement about what those pages do not contain. A test in this repository, named by path and commit, counts as a source. A characterisation with no source behind it ("unreliable", "fails for", "excludes") is removed before merge; a field that cannot be written without one is written as the absence ("the pages read publish no failure rate"). |
+| Limits | Required, non-empty: where it fails, whom it excludes, what it costs the person and the app. An entry without it is rejected (REG-01). Every sentence in this field about a third party's product or service is one of two things: a quotation from, or a close paraphrase with a numbered reference to, the operator's own documentation listed in the entry's § Sources with the date it was read; or a statement about what those pages do not contain. A test in this repository, named by path and commit, counts as a source. A characterisation with no source behind it ("unreliable", "fails for", "excludes") is removed before merge; a field that cannot be written without one is written as the absence ("the pages read publish no failure rate"). **Who learns what, and when** (added 2026-12-24): an entry that claims pseudonymity, unlinkability or anonymity names the party that learns something at enrolment, at issuance and at redemption, and what; the word “pseudonymous” alone does not fill this field, because a pseudonymous reference is personal data in the hands of whoever can add the key (EDPB Guidelines 01/2025). |
 
 Approaches of claim type `existence`, `uniqueness`, `identity` or `likeness` are registered and compared like any other. realpeopleonly does not operate them, offer them through its API or show them as a tick without counsel's written view, a privacy assessment and a separate approval record. Each such entry says so in its own words.
 
@@ -30,7 +30,7 @@ Each entry ends with a `## Sources` list: numbered, each with the page title, wh
 | [`pruf-net-device-bound-liveness`](./pruf-net-device-bound-liveness.md) | `space` | PRUF Systems Inc. | registered |
 | [`world-id-proof-of-human`](./world-id-proof-of-human.md) | `uniqueness` | World Foundation (issuer); Orb built by Tools for Humanity | registered |
 | [`brightid`](./brightid.md) | `uniqueness` | the BrightID project; volunteer-run nodes | registered |
-| [`web-bot-auth-httpsig`](./web-bot-auth-httpsig.md) | `other` | none; an IETF working-group draft, each agent operator publishes its own keys | registered |
+| [`web-bot-auth-httpsig`](./web-bot-auth-httpsig.md) | `declaration` | none; an IETF working-group draft, each agent operator publishes its own keys | registered |
 | [`clear-human-web`](./clear-human-web.md) | `existence` | none; a preprint (Porcelli, arXiv 2611.06286), no deployment | registered |
 
 ## Candidates without a readable source
