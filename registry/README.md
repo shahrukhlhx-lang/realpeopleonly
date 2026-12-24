@@ -1,6 +1,6 @@
 # Registry of approaches
 
-Every approach to the problem that anyone brings, whether or not realpeopleonly would ever operate it. One file per entry: `registry/<slug>.md`. The fields and their rules are the product requirements' § 5 (`docs/prd.md`); the agent product manager owns the schema and may add or rename a field, in which case every entry here is updated in the same change. An entry is submitted by pull request with the same sign-off and declaration as a proposal.
+Every approach to the problem that anyone brings, whether or not realpeopleonly would ever operate it. One file per entry: `registry/<slug>.md`. The fields are the ones `problem.md` names for every registered approach: claim type, data processed, operator, licence, evidence status and, without exception, limits; the agent product manager owns the schema and may add or rename a field, in which case every entry here is updated in the same change. An entry is submitted by pull request with the same sign-off and declaration as a proposal.
 
 | Field | Rule |
 |---|---|
