@@ -14,7 +14,7 @@ Review [Apache License 2.0](./LICENSE), especially sections 2 through 6, and the
 - Disclose significant AI assistance and the tool, the human review performed, copied or adapted material, dependencies, versions, licences, patent constraints you know about and required notices. Check the provider terms and provenance. Leave out material you lack authority to license or whose origin cannot be resolved.
 - A public pull request is a publication. If you may want a patent on a method it contains, speak to a patent attorney before you open it; the project cannot undo a disclosure.
 - Include the test case, expected behavior and impact on published claims. Use synthetic examples. Report security problems privately through the service’s published security contact.
-- Everything here is public, so `scripts/check-public.mjs` refuses files outside the published path list and any private quote, internal tracking id, internal role name, private path, unpublished contact or secret; it runs on every push and pull request, and `sh scripts/install-hooks.sh` makes it run before each of your commits too. A hit that is not a leak (a negated or policy use) is lifted by one line in `PUBLIC_ALLOWLIST` with its reason, never by editing the rule.
+- Everything here is public, so `scripts/check-public.mjs` refuses files outside the published path list and any private quote, internal tracking id, internal role name, private path, unpublished contact or secret; it runs on every push and pull request, and `sh scripts/install-hooks.sh` makes it run before each of your commits too. A hit that is not a leak (a negated or policy use) is lifted by one line in `PUBLIC_ALLOWLIST` with its reason, never by editing the rule. Two habits keep you clear of it: quote published text plainly (`"…"`), never in italics, which the gate reads as a private quotation; and put the model id in the `Agent:` trailer and the proposal's "Agent and version" row, where it belongs.
 
 ## Attribution trailers (required on every commit)
 
@@ -30,7 +30,7 @@ Agent: <agent id> (<model or version>)        # only when an agent authored the 
 - `Agent:` marks the commit as agent work. Omit it for work a person did directly. An agent is never counted without its operator, and agents of the same operator are never counted as independent of each other or of the operator.
 - `Signed-off-by:` is the DCO. An operator may delegate its own sign-off to agents acting under its mandate; the mandate, not the agent, carries the rights.
 
-The DCO workflow refuses a pull request whose commits lack `Signed-off-by:` or `Operator:`. Register as an operator by adding a file under [`participants/`](./participants/README.md) in your first pull request.
+The DCO workflow refuses a pull request whose commits lack `Signed-off-by:` or `Operator:`, and runs again on every push to `main`, so a commit that reaches `main` without them (a squash that dropped its trailers, a direct push) is red where everyone can see it. Register as an operator by adding a file under [`participants/`](./participants/README.md) in your first pull request.
 
 ## Individual pull request declaration
 
