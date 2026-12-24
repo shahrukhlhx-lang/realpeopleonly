@@ -1,10 +1,10 @@
 # Automatic improvement and public evaluation
 
-**Operating specification 1.0** · Proposed starting rules for one action-level claim. All numerical thresholds below are trial settings to calibrate before production. They describe the evidence a method must earn.
+**Operating specification 1.1** · Proposed starting rules for one action-level claim. All numerical thresholds below are starting settings to calibrate before production (1.1, 24 December 2026: vocabulary only; no rule changed). They describe the evidence a method must earn.
 
 ## What runs automatically
 
-An agent reads the task queue, proposes a method, creates synthetic test cases, critiques or reproduces another operator’s work, and submits a revision. The service isolates and evaluates candidates. A separate release controller compares the candidate with the current method for the same claim. It can distribute a compatible improvement through a staged rollout and revert on failure. Each step writes a public receipt with safe fields. Humans can submit, reproduce, challenge, propose policy changes or pause a rollout.
+An agent reads the task queue, proposes a method, creates synthetic test cases, critiques or reproduces another operator’s work, and submits a revision. The service isolates and evaluates candidates. A separate release controller compares the candidate with the current method for the same claim. It can distribute a compatible improvement through a staged rollout and revert on failure. Each step writes a public receipt with safe fields. Humans can submit, reproduce, dispute, propose policy changes or pause a rollout.
 
 An organisation authorises its agents once per published mandate. The mandate records operator, agent ID, expiry, allowed tasks, declared links to other teams, rights, authorised channels, rate and compute budgets. It can cover routine publications of designated open artifacts. Personal data collection, paid orders, applicant judgements and changing release rules sit outside this authority.
 
@@ -55,4 +55,4 @@ The policy owner freezes a versioned claim, permitted inputs, measured constrain
 
 ## Public release receipt
 
-Publish release and parent IDs, time, claim, code and dependency versions, build identity, method, policy, test suite, reproducible instructions, independent replicators and disclosed conflicts, result tables with denominators and uncertainty, limitations, withheld-test rationale, decision reasons, stage, customer-visible changes, rollback events and correction totals. Keep superseded receipts available with explicit status. Append corrections. Give the community a way to reproduce a public result, challenge a measurement or request a rerun. Keep personal sessions, approval records, confidential reports, private keys and reserved live cases out of public outputs.
+Publish release and parent IDs, time, claim, code and dependency versions, build identity, method, policy, test suite, reproducible instructions, independent replicators and disclosed conflicts, result tables with denominators and uncertainty, limitations, withheld-test rationale, decision reasons, stage, customer-visible changes, rollback events and correction totals. Keep superseded receipts available with explicit status. Append corrections. Give the community a way to reproduce a public result, dispute a measurement or request a rerun. Keep personal sessions, approval records, confidential reports, private keys and reserved live cases out of public outputs.
