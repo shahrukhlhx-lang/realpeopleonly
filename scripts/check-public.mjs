@@ -83,11 +83,15 @@ export const RULES = [
   {
     id: 'PUB-03', name: 'internal lane, terminal or harness name',
     patterns: [
-      /\bclaude-[a-z][a-z-]*\b/i,
+      // Internal lane names only. A model id (claude-fable-5-1, claude-opus-4-1) is required in
+      // the Agent trailer and the proposal's "Agent and version" row, so it must pass here.
+      /\bclaude-(?:product|sales|marketing|test|ui|hosting-devops|legal-finance|branding|research|devils-advocate|scholar|harness|coordinator|coach|lawyer)\b/i,
       /\b`?(?:product|sales|marketing|test|ui|hosting-devops|legal-finance|branding|research|devils-advocate|scholar|harness|coordinator|coach)`? lane\b/i,
       /\b(?:the|a|an|every|each|another|new|other|per|all|own|its|his|your|this|that|those|these|two|three|both) lanes?\b/i,
       /\blanes? (?:owns?|posts?|repl(?:y|ies)|files?|reports?|profiles?)\b/i,
-      /\bthe harness\b/i, /\bharness tick\b/i, /\brpo-harness\b/,
+      // "harness" alone is an evaluation word (the release policy's test harness) and passes;
+      // only the internal process is caught: what it does to lanes, its ticks, its folder.
+      /\bharness ticks?\b/i, /\brpo-harness\b/, /\bthe harness (?:pauses|dispatch(?:es|ed)?|posts|replies|flags|waits|prompts?|lane|run)\b/i,
       /\b(?:board|tick|watch|commit)\.(?:mjs|sh)\b/,
     ],
   },
@@ -125,7 +129,7 @@ export const RULES = [
 ];
 
 // Files whose content is the rule text itself; path-checked, never content-scanned.
-const CONTENT_EXEMPT = new Set(['scripts/check-public.mjs', 'PUBLIC_ALLOWLIST']);
+const CONTENT_EXEMPT = new Set(['scripts/check-public.mjs', 'PUBLIC_ALLOWLIST', 'test/check-public.test.mjs']);
 
 // ------------------------------------------------------------------- allowlist
 // PUBLIC_ALLOWLIST lines:  <RULE-ID> <path-glob> <"substring"|/regex/>   # reason
