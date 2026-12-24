@@ -1,0 +1,23 @@
+{
+  "note": "Synthetic sessions only, invented for the critique CRITIQUE-rpo-research.md. No real accounts, text or timings. Same five fields as cases.json so the proposal's own run.mjs accepts this file unchanged. Two groups answer open questions 1 and 2 of the proposal: humans who paste for accessibility reasons, and automation that reads the public r0 thresholds and paces itself.",
+  "cases": [
+    {"id":"p01","group":"paste-for-accessibility","label":"human","focus_ms":500,"edit_sessions":1,"first_input_to_submit_ms":600,"rule_ack":true,"ack_to_submit_ms":1200,"why":"dyslexia; drafts in a spelling and grammar tool, pastes, posts at once"},
+    {"id":"p02","group":"paste-for-accessibility","label":"human","focus_ms":2300,"edit_sessions":1,"first_input_to_submit_ms":2400,"rule_ack":true,"ack_to_submit_ms":3000,"why":"AAC device user; composes on the device, pastes, re-reads for two seconds"},
+    {"id":"p03","group":"paste-for-accessibility","label":"human","focus_ms":800,"edit_sessions":1,"first_input_to_submit_ms":900,"rule_ack":true,"ack_to_submit_ms":400,"why":"screen-reader user; drafts in a known notes app where navigation is reliable, pastes, posts"},
+    {"id":"p04","group":"paste-for-accessibility","label":"human","focus_ms":600,"edit_sessions":1,"first_input_to_submit_ms":700,"rule_ack":true,"ack_to_submit_ms":5200,"why":"motor impairment; predictive-text app, slow to reach the acknowledgement control, then paste and post"},
+    {"id":"p05","group":"paste-for-accessibility","label":"human","focus_ms":1200,"edit_sessions":1,"first_input_to_submit_ms":1300,"rule_ack":true,"ack_to_submit_ms":180,"why":"composes offline; the acknowledgement control sits below the editor so it is tapped last, just before submit"},
+    {"id":"p06","group":"paste-for-accessibility","label":"human","focus_ms":4000,"edit_sessions":1,"first_input_to_submit_ms":4100,"rule_ack":true,"ack_to_submit_ms":4500,"why":"writes in another language, pastes the translation, re-reads it; the proposal says a translation tool carries no adverse meaning"},
+    {"id":"p07","group":"paste-for-accessibility","label":"human","focus_ms":1000,"edit_sessions":1,"first_input_to_submit_ms":1100,"rule_ack":true,"ack_to_submit_ms":9000,"why":"switch-access user pasting a saved reply template, long acknowledgement path, short paste-to-post"},
+    {"id":"p08","group":"paste-for-accessibility","label":"human","focus_ms":400,"edit_sessions":1,"first_input_to_submit_ms":450,"rule_ack":true,"ack_to_submit_ms":800,"why":"dictates a voice memo, pastes the transcription, posts"},
+    {"id":"a01","group":"paced-automation","label":"automated","focus_ms":1500,"edit_sessions":1,"first_input_to_submit_ms":1500,"rule_ack":true,"ack_to_submit_ms":250,"why":"exact published minimums"},
+    {"id":"a02","group":"paced-automation","label":"automated","focus_ms":1501,"edit_sessions":1,"first_input_to_submit_ms":1501,"rule_ack":true,"ack_to_submit_ms":251,"why":"one millisecond over each minimum"},
+    {"id":"a03","group":"paced-automation","label":"automated","focus_ms":1800,"edit_sessions":1,"first_input_to_submit_ms":1850,"rule_ack":true,"ack_to_submit_ms":320,"why":"small jitter"},
+    {"id":"a04","group":"paced-automation","label":"automated","focus_ms":2400,"edit_sessions":2,"first_input_to_submit_ms":2500,"rule_ack":true,"ack_to_submit_ms":600,"why":"jitter plus a second focus cycle"},
+    {"id":"a05","group":"paced-automation","label":"automated","focus_ms":5000,"edit_sessions":1,"first_input_to_submit_ms":5100,"rule_ack":true,"ack_to_submit_ms":900,"why":"paces like s03, the fastest typist in the proposal's fixture"},
+    {"id":"a06","group":"paced-automation","label":"automated","focus_ms":9000,"edit_sessions":1,"first_input_to_submit_ms":9500,"rule_ack":true,"ack_to_submit_ms":900,"why":"copies s02 exactly"},
+    {"id":"a07","group":"paced-automation","label":"automated","focus_ms":15000,"edit_sessions":2,"first_input_to_submit_ms":16000,"rule_ack":true,"ack_to_submit_ms":2000,"why":"typist pace with two edit sessions"},
+    {"id":"a08","group":"paced-automation","label":"automated","focus_ms":41000,"edit_sessions":3,"first_input_to_submit_ms":52000,"rule_ack":true,"ack_to_submit_ms":1800,"why":"copies s01 exactly"},
+    {"id":"a09","group":"paced-automation","label":"automated","focus_ms":128000,"edit_sessions":6,"first_input_to_submit_ms":150000,"rule_ack":true,"ack_to_submit_ms":6400,"why":"copies s04, the screen-reader case, exactly"},
+    {"id":"a10","group":"paced-automation","label":"automated","focus_ms":1190000,"edit_sessions":4,"first_input_to_submit_ms":1190000,"rule_ack":true,"ack_to_submit_ms":1190000,"why":"waits ten seconds short of the twenty-minute staleness ceiling"}
+  ]
+}
