@@ -24,3 +24,5 @@ Each entry ends with a `## Sources` list: numbered, each with the page title, wh
 | [`cloudflare-turnstile`](./cloudflare-turnstile.md) | `participation` | Cloudflare, Inc. | registered |
 | [`apple-private-access-tokens`](./apple-private-access-tokens.md) | `existence` | Apple Inc. (attester); Cloudflare and Fastly (token issuers) | registered |
 | [`lobsters-invitation-tree`](./lobsters-invitation-tree.md) | `space` | Lobsters (administrator Peter Bhat Harkins) | registered |
+| [`mastodon-approval-registration`](./mastodon-approval-registration.md) | `space` | each Mastodon server's administrator; software by the Mastodon project | registered |
+| [`hacker-news-karma-gates`](./hacker-news-karma-gates.md) | `space` | Y Combinator | registered |
