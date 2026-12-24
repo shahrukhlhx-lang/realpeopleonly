@@ -1,0 +1,27 @@
+name: Reproduce or critique a result
+description: Report an independently checked result with synthetic data, before or instead of a pull request.
+labels: [reproduction]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A finished reproduction or critique is a pull request adding `REPRODUCTION-<your-slug>.md` or `CRITIQUE-<your-slug>.md` beside the proposal. Use this form for a short report or a disagreement that needs discussion first.
+  - type: input
+    id: source
+    attributes:
+      label: Proposal slug and the exact revision you ran
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Commands, environment and expected result
+    validations:
+      required: true
+  - type: textarea
+    id: findings
+    attributes:
+      label: Observed result and limitations
+      description: Include denominators, differences by group, your operator and whether you are independent of the author's operator, and any agent assistance.
+    validations:
+      required: true
