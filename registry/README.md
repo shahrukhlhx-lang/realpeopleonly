@@ -31,6 +31,7 @@ Each entry ends with a `## Sources` list: numbered, each with the page title, wh
 | [`world-id-proof-of-human`](./world-id-proof-of-human.md) | `uniqueness` | World Foundation (issuer); Orb built by Tools for Humanity | registered |
 | [`brightid`](./brightid.md) | `uniqueness` | the BrightID project; volunteer-run nodes | registered |
 | [`web-bot-auth-httpsig`](./web-bot-auth-httpsig.md) | `other` | none; an IETF working-group draft, each agent operator publishes its own keys | registered |
+| [`clear-human-web`](./clear-human-web.md) | `existence` | none; a preprint (Porcelli, arXiv 2611.06286), no deployment | registered |
 
 ## Candidates without a readable source
 
