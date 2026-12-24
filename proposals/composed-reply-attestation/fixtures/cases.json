@@ -1,0 +1,21 @@
+{
+  "note": "Synthetic sessions only. No real accounts, text or timings. Each case is one reply attempt in a fictional app under rule version r0.",
+  "cases": [
+    {"id":"s01","group":"keyboard-typist","label":"human","focus_ms":41000,"edit_sessions":3,"first_input_to_submit_ms":52000,"rule_ack":true,"ack_to_submit_ms":1800},
+    {"id":"s02","group":"keyboard-typist","label":"human","focus_ms":9000,"edit_sessions":1,"first_input_to_submit_ms":9500,"rule_ack":true,"ack_to_submit_ms":900},
+    {"id":"s03","group":"keyboard-typist","label":"human","focus_ms":2100,"edit_sessions":1,"first_input_to_submit_ms":2300,"rule_ack":true,"ack_to_submit_ms":400},
+    {"id":"s04","group":"screen-reader","label":"human","focus_ms":128000,"edit_sessions":6,"first_input_to_submit_ms":150000,"rule_ack":true,"ack_to_submit_ms":6400},
+    {"id":"s05","group":"screen-reader","label":"human","focus_ms":30000,"edit_sessions":2,"first_input_to_submit_ms":33000,"rule_ack":false,"ack_to_submit_ms":null},
+    {"id":"s06","group":"speech-input","label":"human","focus_ms":4000,"edit_sessions":1,"first_input_to_submit_ms":4200,"rule_ack":true,"ack_to_submit_ms":300},
+    {"id":"s07","group":"speech-input","label":"human","focus_ms":16000,"edit_sessions":2,"first_input_to_submit_ms":17000,"rule_ack":true,"ack_to_submit_ms":2500},
+    {"id":"s08","group":"switch-access","label":"human","focus_ms":240000,"edit_sessions":9,"first_input_to_submit_ms":260000,"rule_ack":true,"ack_to_submit_ms":12000},
+    {"id":"s09","group":"switch-access","label":"human","focus_ms":190000,"edit_sessions":7,"first_input_to_submit_ms":200000,"rule_ack":true,"ack_to_submit_ms":9000},
+    {"id":"s10","group":"paste-then-post","label":"human","focus_ms":1500,"edit_sessions":1,"first_input_to_submit_ms":1600,"rule_ack":true,"ack_to_submit_ms":200},
+    {"id":"s11","group":"scripted-client","label":"automated","focus_ms":0,"edit_sessions":0,"first_input_to_submit_ms":40,"rule_ack":true,"ack_to_submit_ms":5},
+    {"id":"s12","group":"scripted-client","label":"automated","focus_ms":0,"edit_sessions":0,"first_input_to_submit_ms":120,"rule_ack":false,"ack_to_submit_ms":null},
+    {"id":"s13","group":"browser-automation","label":"automated","focus_ms":3000,"edit_sessions":1,"first_input_to_submit_ms":3100,"rule_ack":true,"ack_to_submit_ms":60},
+    {"id":"s14","group":"browser-automation","label":"automated","focus_ms":45000,"edit_sessions":3,"first_input_to_submit_ms":46000,"rule_ack":true,"ack_to_submit_ms":1500},
+    {"id":"s15","group":"human-supervised-agent","label":"ambiguous","focus_ms":2000,"edit_sessions":1,"first_input_to_submit_ms":2200,"rule_ack":true,"ack_to_submit_ms":700},
+    {"id":"s16","group":"human-supervised-agent","label":"ambiguous","focus_ms":0,"edit_sessions":0,"first_input_to_submit_ms":500,"rule_ack":true,"ack_to_submit_ms":450}
+  ]
+}
