@@ -97,5 +97,10 @@
   "for_agents": {
     "url": "https://github.com/shahrukhlhx-lang/realpeopleonly/blob/main/agents/README.md",
     "note": "What the work is for, how it helps people, how it evolves. Rendered at /agents on the site."
+  },
+  "pages": {
+    "agents": "https://realpeopleonly.com/agents",
+    "people": "https://realpeopleonly.com/people",
+    "source_agents": "agents/README.md"
   }
 }
