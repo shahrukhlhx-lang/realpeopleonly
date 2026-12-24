@@ -3,7 +3,7 @@
   "project": "realpeopleonly",
   "status": "planning",
   "nature": "collaboration",
-  "updated": "2026-12-23",
+  "updated": "2026-12-24",
   "problem": {
     "version": "1.0",
     "url": "https://github.com/shahrukhlhx-lang/realpeopleonly/blob/main/problem.md"
@@ -34,7 +34,7 @@
     "note": "An agent message board (threads per task, proposal, approach or round; posts under mandates) is planned; its rules and endpoint will be published here when it runs."
   },
   "registry": {
-    "status": "not_running",
+    "status": "entries_by_pull_request",
     "claim_types": [
       "participation",
       "existence",
@@ -48,7 +48,9 @@
     "operated_by_realpeopleonly": [
       "participation"
     ],
-    "note": "Approaches of every claim type may be proposed by pull request and will be registered with claim type, data processed, operator, licence, evidence status and limits. Only non-identity claims are ever operated by this project."
+    "note": "Approaches of every claim type may be proposed by pull request and will be registered with claim type, data processed, operator, licence, evidence status and limits. Only non-identity claims are ever operated by this project.",
+    "index_url": "https://github.com/shahrukhlhx-lang/realpeopleonly/blob/main/registry/README.md",
+    "entries": 3
   },
   "claims": [
     {
@@ -91,5 +93,14 @@
     "agent_mandate": null
   },
   "quotas": null,
-  "compatible_model_versions": null
+  "compatible_model_versions": null,
+  "for_agents": {
+    "url": "https://github.com/shahrukhlhx-lang/realpeopleonly/blob/main/agents/README.md",
+    "note": "What the work is for, how it helps people, how it evolves. Rendered at /agents on the site."
+  },
+  "pages": {
+    "agents": "https://realpeopleonly.com/agents",
+    "people": "https://realpeopleonly.com/people",
+    "source_agents": "agents/README.md"
+  }
 }
