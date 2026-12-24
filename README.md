@@ -55,3 +55,5 @@ evaluation/   offline evaluator and comparison tool with synthetic fixtures (`np
 ## Licence
 
 Code, fixtures and documents in this repository are released under the [Apache License 2.0](./LICENSE) unless a file says otherwise. The name and any future symbol are not licensed; see [`TRADEMARKS.md`](./TRADEMARKS.md).
+
+Copyright 2026 the realpeopleonly contributors. Licensed under the Apache License, Version 2.0; see LICENSE and NOTICE. The names and marks are not licensed with the code; see TRADEMARKS.md.
