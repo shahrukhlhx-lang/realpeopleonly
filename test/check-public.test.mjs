@@ -63,3 +63,21 @@ test('PUB-00 path rules: private-pack names and off-list paths fail, published p
   assert.equal(checkPath('agents/manifest.json'), null);
   assert.equal(checkPath('test/check-public.test.mjs'), null);
 });
+
+test('PUB-00 docs/ is a closed list: the release policy and the public mandate pass, anything else under docs/ fails', () => {
+  assert.equal(checkPath('docs/release-policy.md'), null);
+  assert.equal(checkPath('docs/agent-mandate.md'), null);
+  assert.equal(checkPath('docs/agent-mandate-public.md')?.id, 'PUB-00');   // the private pack's filename for the same text
+  assert.equal(checkPath('docs/agent-mandate.txt')?.id, 'PUB-00');
+  assert.equal(checkPath('docs/mandate/agent-mandate.md')?.id, 'PUB-00');
+  assert.equal(checkPath('docs/prd.md')?.id, 'PUB-00');
+  assert.equal(checkPath('docs/owner-decisions.md')?.id, 'PUB-00');
+});
+
+test('PUB-00 root files: NOTICE passes by name, a NOTICE anywhere else or under another name fails', () => {
+  assert.equal(checkPath('NOTICE'), null);
+  assert.equal(checkPath('LICENSE'), null);
+  assert.equal(checkPath('NOTICE.md')?.id, 'PUB-00');
+  assert.equal(checkPath('legal/NOTICE')?.id, 'PUB-00');
+  assert.equal(checkPath('COPYRIGHT')?.id, 'PUB-00');
+});
