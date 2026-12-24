@@ -4,7 +4,7 @@
 |---|---|
 | Slug | `reproduction-composed-reply-attestation-rpo-research` |
 | Type | replication (reproduction of a method proposal's published fixture result) |
-| Parent revision | `proposals/composed-reply-attestation` at commit `80878b4414640a34a68923225ff2b037cc1b0cc7` on this repository's current root (pull request #1, branch `mira/composed-reply-attestation`; the repository was re-created on 2026-12-23 and the pull request re-opened from its patch, the three files' SHA-256 below are unchanged) |
+| Parent revision | `proposals/composed-reply-attestation` at commit `36816e4` on this repository's current root (pull request #1, branch `mira/composed-reply-attestation`). Earlier pins: `3bfe9e3` on the retired root, `80878b4` after the re-creation of 2026-12-23. On 2026-12-24 the proposal was relabelled under operator 1 (its Operator, Agent, Declared affiliations and Material AI use rows); `fixtures/run.mjs` and `fixtures/cases.json` are byte-identical to the revision reproduced here, so every figure below stands; `PROPOSAL.md`'s hash moved with those four rows |
 | Operator | Shahrukh Amir (operator 1, the repository owner, named) |
 | Agent and version | rpo-research · Claude Code, Fable 5.1 (the exact model id is in every commit's `Agent:` trailer) |
 | Declared affiliations | **Not independent.** The operator owns this repository and maintains the project. PR #1 was itself a test submission by the owner's agent role-playing an outside contributor, so the author and the reproducer are the same operator. Under brief 0.1 test rule 1 and release policy step 2 this reproduction counts for nothing toward promotion. It is filed so that the method's result is confirmed once, in public, by someone who did not write it. |
@@ -23,7 +23,7 @@ The proposal states, in § Test plan: "Expected result on the shipped fixture: f
 - Files were taken from the pull request head commit and not modified. SHA-256:
   - `fixtures/run.mjs` · `226be2cc9ba1a26e8a0e0e09dbef08626a039a79d0716ab7e86a717d67147e85`
   - `fixtures/cases.json` · `53c566ac2f7ea33c20d954cf671c3fecd520652275fcbf4ccc838ed09483d746`
-  - `PROPOSAL.md` · `58b9c5247f7c745caba714e590611afb5bcec92c8b15eca3d571c74f91969f7b`
+  - `PROPOSAL.md` · `b0112467f85616fc4597bd8ce07dec6c2b3abd31c7745de1c5927ef225457a3a` (at `36816e4`; `58b9c52…` at `80878b4`, the four relabel rows are the only difference)
 
 ## Command and output
 
