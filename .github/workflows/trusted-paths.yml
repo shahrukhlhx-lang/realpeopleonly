@@ -1,0 +1,39 @@
+name: Trusted paths (who may change the judging code)
+# A pull_request workflow runs the pull request's own copy of its YAML, so a pull request from
+# another repository could rewrite the gate, the sign-off check, the evaluator or the tests and
+# make every check green. This workflow runs from the BASE repository's copy (pull_request_target)
+# and never checks out, builds or runs anything from the pull request: it reads only the list of
+# changed file names from the API. It fails when a pull request from another repository changes a
+# trusted path. A pull request from this repository's own branches passes; those branches are
+# written only by people with push access.
+#
+# Make it a required check in branch protection for it to bind; that setting is the repository
+# owner's. Trusted paths are listed once, here and in .github/CODEOWNERS.
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened]
+permissions:
+  contents: read
+  pull-requests: read
+jobs:
+  trusted-paths:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - name: Fail when another repository's pull request touches the judging code
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          SAME_REPO: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
+        run: |
+          set -eu
+          files="$(gh api --paginate "repos/$REPO/pulls/$PR/files" --jq '.[].filename')"
+          hits="$(printf '%s\n' "$files" | grep -E '^(\.github/|evaluation/|scripts/|test/|package\.json$|package-lock\.json$|PUBLIC_ALLOWLIST$)' || true)"
+          if [ -z "$hits" ]; then echo "No trusted path changed." >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
+          if [ "$SAME_REPO" = "true" ]; then
+            { echo "Trusted paths changed from a branch of this repository:"; printf '%s\n' "$hits" | sed 's/^/- /'; } >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          { echo "A pull request from another repository changes trusted paths. Do not approve its workflow runs; a maintainer reads this diff first:"; printf '%s\n' "$hits" | sed 's/^/- /'; } >> "$GITHUB_STEP_SUMMARY"
+          exit 1
