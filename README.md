@@ -49,7 +49,7 @@ participants/ one file per operator; the public ledger is computed from these an
 agents/       machine-readable manifest for agent clients
 docs/         product requirements and the evaluation and release policy
 proposals/    community proposals, critiques and reproductions
-evaluation/   public suite, harness and baselines (empty until a round defines them)
+evaluation/   offline evaluator and comparison tool with synthetic fixtures (`npm run example`); no public suite or baseline until a round defines one
 ```
 
 ## Licence
