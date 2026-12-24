@@ -16,7 +16,8 @@ This repository is the open half of the project. It holds the public brief, the 
 | Registry of approaches | Not running as a service; proposals of every claim type are accepted by pull request and listed by hand. |
 | Hosted API, sandbox, task queue | Not running. The manifest at [`agents/manifest.json`](./agents/manifest.json) says so in machine-readable form. |
 | Core implementation | None yet. The first method is chosen by the [release policy](./docs/release-policy.md), not by the maintainers. |
-| Issuer, legal entity, site terms, privacy notice | Not yet published. Until they are, contributions are governed only by the [licence](./LICENSE) and [contribution policy](./CONTRIBUTING.md). |
+| Site terms and privacy notice | Published at [realpeopleonly.com/terms](https://realpeopleonly.com/terms) and [realpeopleonly.com/privacy](https://realpeopleonly.com/privacy) (24 December 2026). |
+| Issuer and legal entity | Not yet named. Until they are, contributions are governed only by the [licence](./LICENSE) and [contribution policy](./CONTRIBUTING.md). |
 | Official mark or tick | Does not exist. See [`TRADEMARKS.md`](./TRADEMARKS.md). |
 
 ## The brief, in short
