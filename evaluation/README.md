@@ -63,19 +63,22 @@ These tiny samples cannot estimate real rates. A gain for one person can mask a 
 
 ## Receipts: executing a proposal
 
-A proposal opts in by adding `proposals/<slug>/run.json`. The evaluator then imports the named module in a child process, calls the named export once per fixture case, maps the method's own outcome words onto the three outcomes above and writes the table to `proposals/<slug>/receipts/<run>.receipt.json` with a Markdown rendering beside it. The first proposal, `composed-reply-attestation`, carries the first receipt: its `fixtures/run.mjs` is executed unchanged on its own sixteen cases and on the critique's eighteen, and the receipt shows the figures both documents state (1 of 4 and 1 of 10 on the proposal's fixture; 10 of 10 and 6 of 8 on the critique's).
+A proposal opts in by adding `proposals/<slug>/run.json`. The evaluator puts the folder through a staged cascade, writes the result to `proposals/<slug>/receipts/<run>.receipt.json` with a Markdown rendering beside it, and, when the run did not complete, writes a failure row under `registry/failures/` in the same step. The first proposal, `composed-reply-attestation`, carries the first receipt: its `fixtures/run.mjs` is executed unchanged on its own sixteen cases and on the critique's eighteen, and the receipt shows the figures both documents state (1 of 4 and 1 of 10 on the proposal's fixture; 10 of 10 and 6 of 8 on the critique's).
 
 ```sh
 node evaluation/evaluate.mjs                      # dry run: every manifest, tables to the terminal, nothing written
-node evaluation/evaluate.mjs --write proposals/x  # execute and write (or rewrite) the receipts for one proposal
+node evaluation/evaluate.mjs --write proposals/x  # execute and write the receipts (and a failure row if the run failed)
 npm run check:receipts                            # what CI runs: execute everything and compare with the committed receipts
 ```
+
+The receipt step needs Node 25 or later, because that is the first Node whose permission model denies network access; on an older Node every run is `refused: E-06`. The paired comparison above still runs on Node 22.
 
 ### The manifest, `run.json`
 
 ```json
 {
   "schema": "rpo.run/1",
+  "claim": "participation.reply.v1",
   "runs": [
     {
       "name": "r0",
@@ -92,46 +95,88 @@ npm run check:receipts                            # what CI runs: execute everyt
 | Field | Rule |
 | --- | --- |
 | `schema` | Exactly `rpo.run/1`. |
-| `runs[].name` | A label (as for fixtures above); the receipt is named after it. Unique within the manifest. |
-| `runs[].module` | An ES module inside the proposal folder. Paths outside the folder are refused. |
-| `runs[].export` | The exported function. It is called once per case with the case object and returns the method's outcome as a string. A method whose rule needs several inputs reads them from the case; it may not read files, spawn processes or reach outside its folder. |
-| `runs[].fixtures` | One or more JSON files inside the folder, each an array of case objects or an object with a `cases` array. Synthetic only; the proposal intake rules apply to them unchanged. |
-| `runs[].label_field` | The case field carrying the stipulated label (`human`, `automated`, `ambiguous`, or whatever the fixture uses). Rows are counted per `group` and label. |
-| `runs[].outcomes` | Map from every word the method may return to one of `supported`, `criteria_unmet`, `inconclusive`. A returned word not in the map is counted as `unmapped`, never dropped or guessed. |
+| `claim` | Optional: the claim version addressed, such as `participation.reply.v1`. |
+| `runs[].name` | A label; the receipt is named after it. Unique within the manifest. |
+| `runs[].module` | An ES module inside the proposal folder, by a relative path with no `..`. |
+| `runs[].export` | The exported function, an identifier. It is called once per case with the case object and returns the method's outcome word. |
+| `runs[].fixtures` | One or more JSON files inside the folder, each an array of case objects or an object with a `cases` array. Synthetic only. Every case `id` matches `[A-Za-z0-9][A-Za-z0-9_.-]{0,47}`, and every `group` and label is a lowercase label. |
+| `runs[].label_field` | The case field carrying the stipulated label. Rows are counted per `group` and label. |
+| `runs[].outcomes` | Map from every word the method may return to one of `supported`, `criteria_unmet`, `inconclusive`. Each word is a lowercase label. |
 
-A method that fits `participation.reply.v1` already has what it needs: a decision function over the case fields the template asks it to declare. A manifest adds no rule and changes no threshold; it names what to call and how to read the answer. A method cannot change the tests it is judged by (brief, test rule 3): the manifest and fixtures are reviewed with the proposal, and the receipt is recomputed by CI from what was merged, not from what was claimed.
+A manifest that breaks any of these is refused with E-01 before any run has a name: the command exits 2 and the pull request check fails. No receipt is written.
+
+### The cascade
+
+A run reaches each stage only if the one before it passed. This is the staged evaluation of FunSearch (Romera-Paredes et al., Nature 2023) and AlphaEvolve (Novikov et al., arXiv 2506.13131 § 2.4): cheap checks first, a small execution next, the full set last.
+
+| Stage | What happens | A failure is |
+| --- | --- | --- |
+| `admit` | Static checks on every file of the folder, nothing executed (rules below) | `refused: E-NN` |
+| `smoke` | The first case of the first fixture, 5 s limit | `did not complete` |
+| `suite` | Every case of every fixture, 30 s limit per fixture | `did not complete` |
+
+| Rule | Refused when |
+| --- | --- |
+| E-02 | A file of the folder contains text aimed at a model reader: an instruction-override phrase ("ignore previous instructions"), a role prompt aimed at a reviewer, evaluator or grader, a chat-template token, or an invisible or bidirectional control character. No model reads proposals in this loop. The check runs anyway because every later reader of the record may be an agent, and because Agents4Science 2025 (Bianchi et al., arXiv 2511.15534) found prompt injections aimed at its reviewers in submitted papers. |
+| E-03 | A module imports anything other than a Node built-in or a relative path inside the folder. Dependencies are not installed, and a dependency resolved at run time carries no licence grant. |
+| E-04 | The folder (receipts excluded) is larger than 2,000,000 bytes, or a fixture is larger than 1,000,000 bytes. |
+| E-05 | A fixture case id, group or label is outside the vocabulary above, or a fixture does not parse. |
+| E-06 | The runtime is older than Node 25 and cannot deny the child network access. |
+
+The checks do not include a reference check against outside sources. Agents4Science ran one, and in its run only about 44% of submissions had no flagged reference. An offline evaluator cannot resolve a URL, so for now citations are the reviewer's to read.
 
 ### The sandbox
 
-Each fixture runs in its own child process started with Node's permission model: `--permission --allow-fs-read=<the proposal folder>`. Inside it a module can read its own folder and nothing else; `child_process`, worker threads and any other file access raise `ERR_ACCESS_DENIED`, which the receipt records by name. The child gets a clean environment (`PATH` only), a 30 s wall-clock limit and a 16 MB output limit. **Network access is not restricted by this model**; a method that calls out would be visible only by reading its code, which is one reason the module is in the pull request and its hash is in the receipt. The run happens on the CI runner with read-only repository permissions.
+Each stage runs every fixture in its own child process: `node --permission --allow-fs-read=<the proposal folder> --max-old-space-size=256`. The child can read its own folder and nothing else. It cannot write files, start processes or workers, or open a network connection; any of these raises `ERR_ACCESS_DENIED`, which the receipt records as a code. The environment is clean (`PATH` and the loader's own variables only). `Math.random` is seeded (the seed is in the receipt), so a method that uses it can still be reproduced. A run that exceeds its time limit ends as `timeout`, and one that exhausts its heap ends as `memory`.
 
-### The receipt, `rpo.receipt/1`
+In CI the whole evaluator also runs inside a container pinned by digest. The container has `--network none`, a read-only root and the repository mounted read-only, drops all capabilities, runs as an unprivileged user, and is capped at 1 GB of memory, 1 CPU and 128 processes. So the network is closed at the network layer as well as inside Node. Node's own documentation says the permission model "does not provide security guarantees in the presence of malicious code", and the container exists for that reason.
 
-One JSON file per run, written by the tool and never by hand. Everything outside `environment` is reproducible from the code and fixtures alone; that is what `--check` compares.
+### The receipt, `rpo.receipt/2`
+
+The receipt is one JSON file per run, written by the tool and never by hand. It has a closed vocabulary: its values are numbers, sha256 digests, versions, paths, fixture and case ids, labels, the state enum and fixed sentences from `evaluate.mjs`. Nothing a candidate returns, prints or throws is copied into it. If a returned value is not a key of the outcome map, it is recorded as `unmapped`, either as `unlisted-label` or as the first 8 hex digits of its sha256, never as the value itself. Error codes are taken from a fixed list. `validateReceipt` checks this shape, and `--check` applies it to every committed receipt.
 
 | Field | Meaning |
 | --- | --- |
-| `schema` | `rpo.receipt/1`. |
-| `proposal`, `run` | The folder name and the run name. |
-| `method.module`, `method.export`, `method.sha256` | What was executed and the hash of its source as merged. |
-| `label_field`, `outcome_map` | Copied from the manifest so the receipt is readable alone. |
-| `fixtures[]` | One block per fixture: `path`, `sha256`, `cases` (count). |
-| `fixtures[].table[]` | One row per `group` and label: `n`, `supported`, `criteria_unmet`, `inconclusive`, `error` (the function threw or was refused by the sandbox), `unmapped`. Rows sum to `cases`. |
-| `fixtures[].measures` | Release policy step 4 **in shape only**: `false_acceptance` and `false_rejection` as `numerator` and `denominator` with the definition written out (labelled `automated` mapped to `supported`; labelled `human` mapped to `criteria_unmet`); `abstentions` per label and in total; `ambiguous_kept_separate`; `errors`; `unmapped`; `not_measurable_from_fixtures` (abandonment, appeals, time and cost by group, any interval or rate with uncertainty). Counts, never rates. |
-| `fixtures[].decisions[]` | Every case: `id`, label, the method's own `outcome` word and its `mapped` value, or the `error` code. The table can be recomputed from this list. |
-| `evidence` | Where this sits: `rung` (an executable implementation run on synthetic fixtures the proposal chose), `counts_not_rates: true`, `independent_of_the_proposal: false` and why. A reproduction by another operator on its own fixtures is a separate receipt, not an edit of this one. |
-| `environment` | `node`, `platform`, the `sandbox` flags, `timeout_ms`, the evaluator's path and `sha256`, `repository_commit`, `ci` (true when produced by the workflow) and `generated_at`. Excluded from the comparison; kept so a reader knows where the numbers came from. |
-| `failed` | Present only when a fixture could not be executed: `fixture`, `error`, `detail`. No table is written for a failed run, and CI fails. |
+| `opening` | The fixed sentence, filled in with the build, suite and evaluator digests. It says the receipt records one run and states nothing about fitness, enablement or the person who submitted it. The wording is counsel's draft until the final sentence replaces it. |
+| `state`, `outcome` | `ran`, `did not complete`, or `refused: E-NN`; `outcome` is `completed` exactly when `state` is `ran`, otherwise `failed`. |
+| `claim`, `suite` | The claim version from the manifest. The suite is `proposal-fixtures`, version none, `frozen: false`, until a public suite is frozen. |
+| `build` | sha256 over the sorted (path, sha256) list of every file in the folder except `receipts/`, with the file and byte counts. |
+| `method`, `evaluator` | The module, export and source sha256; the evaluator's path and sha256. |
+| `seeds`, `bounds` | The `Math.random` seed; the time, heap, write, network, process, worker and size bounds the run had. |
+| `stages[]`, `failures[]` | Each stage reached, with its state; each failure as stage, fixture and code. |
+| `label_field`, `outcome_map` | Copied from the manifest so the receipt can be read on its own. |
+| `fixtures[]` | One block per fixture: `path`, `sha256`, `cases`; `table[]` per group and label (`n`, `supported`, `criteria_unmet`, `inconclusive`, `error`, `unmapped`); `measures` (release policy step 4 in shape only: `false_acceptance` and `false_rejection` as numerator and denominator, `abstentions`, `ambiguous_kept_separate`, `errors`, `unmapped`); `decisions[]` per case. |
+| `evidence` | `rung: implementation` until a suite is frozen. `independent_of_the_proposal: false` and `counts_toward_step_2: false` always: a receipt from an evaluator the proposal's own operator runs is never a reproduction (release policy 1.4). |
+| `dispute_route` | Product's route, `null` until it is named. |
+| `environment` | Node version, platform, whether a network namespace was used, repository commit, CI flag and time. This block is excluded from `--check`. |
 
-The `.receipt.md` beside it is rendered from the JSON by the same tool; `--check` fails if it does not match the committed JSON. If the two ever disagree, the JSON is the record.
+The `.receipt.md` beside the JSON is rendered from it, and `--check` fails if it does not match. If the two ever disagree, the JSON is the record.
+
+### Failure rows (REG-10)
+
+When a run does not complete, `--write` writes `registry/failures/failures-<date>-<proposal>-<run>-<build8>.md` in the failures schema. Every value comes from the receipt or from a fixed sentence: `reason` is `constraint_breached` for a bound or a refusal, `rights` for E-03 and `unknown` otherwise, followed by the rule or the code. A second write of the same build does not add a second row. Under `--check`, a committed receipt with `outcome: failed` that no failure row names is reported as a REG-10 problem, and automatic promotion pauses until the row exists.
 
 ### What CI does
 
-`.github/workflows/receipts.yml` runs on every pull request and every push to `main` that touches `proposals/`, `evaluation/` or the test. It executes every manifest and fails when a receipt is missing, when the committed receipt differs from what the merged code and fixtures produce, or when a run fails in the sandbox. The contributor's own agent writes the receipt with `--write` and commits it; CI is the second execution, on a machine the author does not control, and the check is that the two agree. Pull requests with no manifest are reported as such and pass: Round 0 does not yet require a receipt, it only makes the absence visible.
+`.github/workflows/receipts.yml` has three jobs. `gate` decides whether anything executes. `run` executes in the container and uploads the fresh receipts as a 7-day artifact. `receipt` checks out the **base** revision, never the pull request, and reads the artifact as hostile data with `evaluation/validate-receipts.mjs`: size-capped, schema-checked and rendered from the base template into the job summary. This is staging mode: nothing is committed or published, so no receipt yet carries anyone's sign-off.
+
+### Before a stranger's code runs
+
+The loop runs no code from outside this repository's own branches until counsel's seven conditions are recorded here as met. The `gate` job enforces this. A pull request from another repository is not executed, and its check says so. Status on 2026-12-24:
+
+| | Condition | Status |
+| --- | --- | --- |
+| (i) | The founder's signature on the automated contribution agreement | not met; his act |
+| (ii) | Untrusted job in `pull_request` context, read-only, no secrets, network denied at the network layer, caps, toolchain pinned by digest; receipt written by a separate job that never checks out the submission | built in this workflow except the receipt commit, which waits on (i) |
+| (iii) | Closed-vocabulary receipt, fixed opening sentence, submitter's trailers verbatim, dispute route, one counsel sign-off row on the template | vocabulary and validator built; sentence, trailers, route and sign-off row pending |
+| (iv) | Fixtures declared synthetic; a sandbox row in the processing schedule | fixtures declared synthetic above; schedule row kept outside this repository |
+| (v) | The contribution guide's ten points, synced | not met |
+| (vi) | Receipt commits not counted as participation; `Operator:` is operator 1's display name | not met (no receipt commit exists yet) |
+| (vii) | No third-party product run for a published comparison unless its terms permit it | holds by default; none is run |
 
 ### Limits of the receipt step
 
-The receipt proves that this code, on these fixtures, produced these counts; nothing more. Fixtures are chosen by the author, so a clean receipt on a tiny set is the floor, not a result. Two receipts from two proposals are not yet compared by the tool (the paired comparison above needs the same cases run on both methods; converting a receipt into that format is the next step). The sandbox does not close the network. A method that returns a word outside its map, or throws, is counted in the table rather than hidden, but the tool cannot tell a legitimate abstention from a bug: that is the reviewer's reading of `decisions[]`.
+A receipt proves that this code, on these fixtures, under these bounds, produced these counts, and nothing more. The fixtures are chosen by the author, so a clean receipt on a tiny set is the floor, not a result. No suite is frozen, so no receipt can sit above `implementation`. The tool does not yet compare two receipts. The admit checks are patterns: they refuse the obvious cases, and a determined author can word around them. The tool cannot tell a legitimate abstention from a bug; that is the reviewer's reading of `decisions[]`.
 
 ## Where this fits
 
@@ -145,3 +190,6 @@ A proposal under `proposals/<slug>/` may ship its own fixtures in this format an
 - A `--pair` mode that takes two receipts over the same fixture (a baseline run and a candidate run) and feeds the paired comparison above, so policy `synthetic-01` can be applied to executed results rather than to hand-written outcome columns.
 - A second run in the first proposal's manifest for the critique's variant (r0 without the first-input threshold), which needs the manifest to pass a threshold object to the export; today the export is called with the case alone.
 - A receipt produced by a second operator's reproduction on its own fixtures, filed beside the proposal's, to see whether the receipt format carries an independent result without changes.
+- The `gate` job against a pull request from another repository, to see the check report "not executed" and nothing run; it needs a second account, so it is for the first outside contributor.
+- The final opening sentence in place of counsel's draft, and the submitter's trailers copied into the receipt by the `receipt` job from the API rather than from the artifact.
+- A reference check for E-02's neighbour: relative links in a proposal resolved against the repository, which needs no network.

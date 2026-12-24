@@ -1,12 +1,58 @@
 {
-  "schema": "rpo.receipt/1",
+  "schema": "rpo.receipt/2",
+  "opening": "This is the record of one run of proposal build 69172ecf02df against suite proposal-fixtures (not frozen) by evaluator da99aeff19c1; it states what that run produced and nothing about fitness, enablement, or the person who submitted it.",
+  "state": "ran",
+  "outcome": "completed",
+  "claim": "participation.reply.v1",
+  "suite": {
+    "id": "proposal-fixtures",
+    "version": null,
+    "frozen": false
+  },
   "proposal": "composed-reply-attestation",
   "run": "r0",
+  "build": {
+    "folder_sha256": "69172ecf02dfd58b1a9b8bea7f181deeadf682353565b1b23cfd94bda78fa8d0",
+    "files": 8,
+    "bytes": 44231
+  },
   "method": {
     "module": "fixtures/run.mjs",
     "export": "decide",
     "sha256": "226be2cc9ba1a26e8a0e0e09dbef08626a039a79d0716ab7e86a717d67147e85"
   },
+  "evaluator": {
+    "path": "evaluation/evaluate.mjs",
+    "sha256": "da99aeff19c15962446230b4815cadceca146f145ed43b50e5624d6f466420f2"
+  },
+  "seeds": [
+    20261224
+  ],
+  "bounds": {
+    "suite_timeout_ms": 30000,
+    "smoke_timeout_ms": 5000,
+    "heap_mb": 256,
+    "fs_write": false,
+    "network": false,
+    "child_processes": false,
+    "workers": false,
+    "max_folder_bytes": 2000000,
+    "max_fixture_bytes": 1000000
+  },
+  "stages": [
+    {
+      "stage": "admit",
+      "state": "ran"
+    },
+    {
+      "stage": "smoke",
+      "state": "ran"
+    },
+    {
+      "stage": "suite",
+      "state": "ran"
+    }
+  ],
   "label_field": "label",
   "outcome_map": {
     "supported": "supported",
@@ -103,13 +149,11 @@
       "measures": {
         "false_acceptance": {
           "numerator": 1,
-          "denominator": 4,
-          "definition": "labelled automated cases mapped to supported"
+          "denominator": 4
         },
         "false_rejection": {
           "numerator": 1,
-          "denominator": 10,
-          "definition": "labelled human cases mapped to criteria_unmet"
+          "denominator": 10
         },
         "abstentions": {
           "ambiguous": 0,
@@ -119,13 +163,7 @@
         },
         "ambiguous_kept_separate": 2,
         "errors": 0,
-        "unmapped": 0,
-        "not_measurable_from_fixtures": [
-          "abandonment",
-          "appeals",
-          "time_and_cost_by_group",
-          "any_interval_or_rate_with_uncertainty"
-        ]
+        "unmapped": 0
       },
       "decisions": [
         {
@@ -255,13 +293,11 @@
       "measures": {
         "false_acceptance": {
           "numerator": 10,
-          "denominator": 10,
-          "definition": "labelled automated cases mapped to supported"
+          "denominator": 10
         },
         "false_rejection": {
           "numerator": 6,
-          "denominator": 8,
-          "definition": "labelled human cases mapped to criteria_unmet"
+          "denominator": 8
         },
         "abstentions": {
           "automated": 0,
@@ -270,13 +306,7 @@
         },
         "ambiguous_kept_separate": 0,
         "errors": 0,
-        "unmapped": 0,
-        "not_measurable_from_fixtures": [
-          "abandonment",
-          "appeals",
-          "time_and_cost_by_group",
-          "any_interval_or_rate_with_uncertainty"
-        ]
+        "unmapped": 0
       },
       "decisions": [
         {
@@ -390,25 +420,20 @@
       ]
     }
   ],
+  "failures": [],
   "evidence": {
-    "rung": "executable implementation run on synthetic fixtures chosen by the proposal",
-    "counts_not_rates": true,
+    "rung": "implementation",
+    "suite_frozen": false,
     "independent_of_the_proposal": false,
-    "note": "The fixtures are the proposal's own and the method's code is the thing under test; a reproduction by another operator on its own fixtures is a separate receipt. Nothing here is a measurement of real people."
+    "counts_toward_step_2": false
   },
+  "dispute_route": null,
   "environment": {
-    "node": "v22.13.0",
+    "node": "v26.3.0",
     "platform": "darwin",
-    "sandbox": [
-      "--permission",
-      "--allow-fs-read=<proposal folder>",
-      "no child processes, no file access outside the proposal folder; network is not restricted"
-    ],
-    "timeout_ms": 30000,
-    "evaluator": "evaluation/evaluate.mjs",
-    "evaluator_sha256": "cb1ef714785be554c117e52fd47bd08e0b625ffc479b03b30e761d0e8d989e49",
-    "repository_commit": "ad0f67924c25330483f8a6c8979f18d820d206de",
+    "network_namespace": false,
+    "repository_commit": "fd66a10cdb1734c1c0f84a9690702142c107b6d5",
     "ci": false,
-    "generated_at": "2026-12-24T11:43:27.374Z"
+    "generated_at": "2026-12-24T12:37:41.716Z"
   }
 }

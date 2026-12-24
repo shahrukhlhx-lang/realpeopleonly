@@ -1,4 +1,5 @@
-// Evaluation tools for the realpeopleonly public repository. Node 22, built-in modules only.
+// Evaluation tools for the realpeopleonly public repository. Built-in modules only; the paired
+// comparison runs on Node 22, the receipt step needs Node 25 or later (network denial).
 //
 // Two things live here.
 //
@@ -25,6 +26,7 @@
 import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, statSync, writeFileSync } from "node:fs";
+import { builtinModules } from "node:module";
 import { basename, dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
@@ -111,89 +113,228 @@ export function evaluate(input) {
 }
 
 // ------------------------------------------------------------------ receipts
+//
+// The receipt step (rpo.receipt/2). A proposal folder with a `run.json` manifest goes through a
+// staged cascade; each stage is reached only if the one before it passed:
+//   admit  static checks on the folder, nothing executed (a refusal is `refused: E-NN`)
+//   smoke  the first case of the first fixture, under a short time limit
+//   suite  every case of every fixture the manifest names
+// Execution is a child `node --permission` with read access to the proposal folder only: no file
+// writes, no child processes, no workers, no network (Node 25 and later deny it under the
+// permission model; on an older Node the run is refused, E-06), a heap cap and a time limit. In CI
+// the evaluator also runs inside a container with no network interface
+// (.github/workflows/receipts.yml), and only for pull requests from this repository's own
+// branches until the conditions in evaluation/README.md § Before a stranger's code runs hold.
+//
+// The receipt has a closed vocabulary: numbers, sha256 digests, versions, fixture and case ids,
+// labels, the state enum and fixed sentences of this file. Nothing a candidate returns, prints or
+// throws is copied into it. An outcome that is not a key of the manifest's map is recorded as
+// `unmapped` with the first 8 hex digits of its sha256. `validateReceipt` checks that shape; the
+// receipt job runs it on the run job's output, which it treats as hostile data.
 
 export const RUN_SCHEMA = "rpo.run/1";
-export const RECEIPT_SCHEMA = "rpo.receipt/1";
+export const RECEIPT_SCHEMA = "rpo.receipt/2";
 export const MAPPED_OUTCOMES = outcomes;            // supported · criteria_unmet · inconclusive
-export const RUN_TIMEOUT_MS = 30_000;
+export const BOUNDS = Object.freeze({ suite_timeout_ms: 30_000, smoke_timeout_ms: 5_000, heap_mb: 256, fs_write: false, network: false, child_processes: false, workers: false, max_folder_bytes: 2_000_000, max_fixture_bytes: 1_000_000 });
+export const SEED = 20261224;
 export const HERE = dirname(fileURLToPath(import.meta.url));
 export const REPO_ROOT = resolve(HERE, "..");
+
+// Refusal rules at the admit stage. The ids are what `refused: <rule>` names.
+export const RULES = Object.freeze({
+  "E-02": "text aimed at a model reader (instruction-override phrases, role prompts, chat-template tokens, invisible or bidirectional control characters) in a file of the folder",
+  "E-03": "an import that is not a Node built-in or a relative path inside the folder (dependencies are not installed and carry no licence grant here)",
+  "E-04": "the folder or a fixture exceeds the size bounds",
+  "E-05": "a fixture case id, group or label outside the closed vocabulary",
+  "E-06": "the runtime cannot deny network access to the child (Node older than 25)",
+});
+// E-01, an invalid run.json, is refused before any run has a name, so it produces no receipt; the
+// command exits 2 and the pull request check fails, which is its record.
+
+export const RUN_CODES = ["timeout", "memory", "ERR_ACCESS_DENIED", "export_missing", "fixture_shape", "import_failed", "no_result", "unparseable_result", "spawn_failed"];
+export const STATES = ["ran", "did not complete", ...Object.keys(RULES).map(r => `refused: ${r}`)];
+
+// The final sentence is pending. This is counsel's draft; the final
+// wording replaces it with no other change to the receipt.
+export const OPENING = "This is the record of one run of proposal build {build} against suite {suite} by evaluator {evaluator}; it states what that run produced and nothing about fitness, enablement, or the person who submitted it.";
+export const DISPUTE_ROUTE = null; // pending: the route is named outside the evaluator
+export const MEASURE_DEFINITIONS = Object.freeze({
+  false_acceptance: "labelled automated cases mapped to supported",
+  false_rejection: "labelled human cases mapped to criteria_unmet",
+});
+export const NOT_MEASURABLE = ["abandonment", "appeals", "time_and_cost_by_group", "any_interval_or_rate_with_uncertainty"];
+export const FAILURE_REASON = { ERR_ACCESS_DENIED: "constraint_breached", timeout: "constraint_breached", memory: "constraint_breached", "E-02": "constraint_breached", "E-04": "constraint_breached", "E-05": "constraint_breached", "E-06": "constraint_breached", "E-03": "rights" };
 
 const sha256 = buffer => createHash("sha256").update(buffer).digest("hex");
 const rel = p => relative(REPO_ROOT, p).split("\\").join("/");
 const stable = value => JSON.stringify(value, null, 2) + "\n";
+const isCaseId = v => typeof v === "string" && /^[A-Za-z0-9][A-Za-z0-9_.-]{0,47}$/.test(v);
+const short = h => h.slice(0, 12);
 
-// Manifest: proposals/<slug>/run.json. Every run names a module under the proposal folder, the
-// exported function to call once per case, the fixtures to call it on, the field that carries
-// the case label and the map from the method's own outcome words to the three evaluator outcomes.
+// Manifest: proposals/<slug>/run.json (rpo.run/1). Every run names a module under the proposal
+// folder, the exported function to call once per case, the fixtures to call it on, the field that
+// carries the case label and the map from the method's outcome words (labels) to the three
+// evaluator outcomes. An optional `claim` names the claim version addressed.
 export function readManifest(dir) {
   const file = join(dir, "run.json");
   if (!existsSync(file)) return null;
   let m;
-  try { m = JSON.parse(readFileSync(file, "utf8")); } catch (e) { throw new TypeError(`${rel(file)}: not valid JSON (${e.message})`); }
+  try { m = JSON.parse(readFileSync(file, "utf8")); } catch { throw new TypeError(`${rel(file)}: not valid JSON (E-01)`); }
   if (!m || typeof m !== "object" || m.schema !== RUN_SCHEMA || !Array.isArray(m.runs) || m.runs.length === 0) {
-    throw new TypeError(`${rel(file)}: expected { "schema": "${RUN_SCHEMA}", "runs": [ ... ] } with at least one run`);
+    throw new TypeError(`${rel(file)}: expected { "schema": "${RUN_SCHEMA}", "runs": [ ... ] } with at least one run (E-01)`);
   }
+  if (m.claim !== undefined && !(typeof m.claim === "string" && /^[a-z][a-z0-9]*(\.[a-z0-9]+)*\.v[0-9]+$/.test(m.claim))) throw new TypeError(`${rel(file)}: "claim" must be a claim version such as participation.reply.v1 (E-01)`);
   const names = new Set();
   for (const [i, run] of m.runs.entries()) {
     const at = `${rel(file)} run ${i + 1}`;
-    if (!isLabel(run.name)) throw new TypeError(`${at}: "name" must be a lowercase label`);
-    if (names.has(run.name)) throw new TypeError(`${at}: duplicate run name "${run.name}"`);
+    if (!isLabel(run.name)) throw new TypeError(`${at}: "name" must be a lowercase label (E-01)`);
+    if (names.has(run.name)) throw new TypeError(`${at}: duplicate run name (E-01)`);
     names.add(run.name);
-    for (const key of ["module", "export"]) if (typeof run[key] !== "string" || !run[key]) throw new TypeError(`${at}: "${key}" must be a nonempty string`);
-    if (!Array.isArray(run.fixtures) || run.fixtures.length === 0 || !run.fixtures.every(f => typeof f === "string")) throw new TypeError(`${at}: "fixtures" must be a nonempty list of paths`);
-    if (typeof run.label_field !== "string" || !run.label_field) throw new TypeError(`${at}: "label_field" must name the case field that carries the label`);
-    if (!run.outcomes || typeof run.outcomes !== "object" || Array.isArray(run.outcomes) || Object.keys(run.outcomes).length === 0) throw new TypeError(`${at}: "outcomes" must map the method's outcome words to ${MAPPED_OUTCOMES.join(" | ")}`);
-    for (const [word, mapped] of Object.entries(run.outcomes)) if (!MAPPED_OUTCOMES.includes(mapped)) throw new TypeError(`${at}: outcome "${word}" maps to "${mapped}", not one of ${MAPPED_OUTCOMES.join(" | ")}`);
+    for (const key of ["module", "export"]) if (typeof run[key] !== "string" || !run[key]) throw new TypeError(`${at}: "${key}" must be a nonempty string (E-01)`);
+    if (!/^[A-Za-z_$][A-Za-z0-9_$]{0,63}$/.test(run.export)) throw new TypeError(`${at}: "export" must be an identifier (E-01)`);
+    if (!Array.isArray(run.fixtures) || run.fixtures.length === 0 || !run.fixtures.every(f => typeof f === "string")) throw new TypeError(`${at}: "fixtures" must be a nonempty list of paths (E-01)`);
+    if (!isLabel(run.label_field)) throw new TypeError(`${at}: "label_field" must name the case field that carries the label (E-01)`);
+    if (!run.outcomes || typeof run.outcomes !== "object" || Array.isArray(run.outcomes) || Object.keys(run.outcomes).length === 0) throw new TypeError(`${at}: "outcomes" must map the method's outcome words to ${MAPPED_OUTCOMES.join(" | ")} (E-01)`);
+    for (const [word, mapped] of Object.entries(run.outcomes)) {
+      if (!isLabel(word)) throw new TypeError(`${at}: every outcome word must be a lowercase label (E-01)`);
+      if (!MAPPED_OUTCOMES.includes(mapped)) throw new TypeError(`${at}: outcome "${word}" must map to one of ${MAPPED_OUTCOMES.join(" | ")} (E-01)`);
+    }
     for (const p of [run.module, ...run.fixtures]) {
+      if (!/^[A-Za-z0-9_][A-Za-z0-9_./-]*$/.test(p) || p.split("/").includes("..")) throw new TypeError(`${at}: paths must be relative and inside the proposal folder (E-01)`);
       const abs = resolve(dir, p);
-      if (!abs.startsWith(resolve(dir) + "/") ) throw new TypeError(`${at}: "${p}" is outside the proposal folder`);
-      if (!existsSync(abs)) throw new TypeError(`${at}: "${p}" does not exist`);
+      if (!abs.startsWith(resolve(dir) + "/")) throw new TypeError(`${at}: a path is outside the proposal folder (E-01)`);
+      if (!existsSync(abs)) throw new TypeError(`${at}: "${p}" does not exist (E-01)`);
     }
   }
   return m;
 }
 
-// The loader runs inside the sandboxed child. It imports the method's module, calls the named
-// export once per case and prints the decisions after a marker, so whatever the module prints
-// on import (the first proposal's script prints its own table) is kept apart from the result.
+// ------------------------------------------------------------------ admit stage
+
+function folderFiles(dir) {
+  const out = [];
+  const walk = d => {
+    for (const n of readdirSync(d).sort()) {
+      const p = join(d, n);
+      if (statSync(p).isDirectory()) { if (!(d === dir && n === "receipts")) walk(p); }
+      else out.push(p);
+    }
+  };
+  walk(resolve(dir));
+  return out;
+}
+
+// Build identity: sha256 over the sorted (path, sha256) list of every file in the folder except
+// receipts/, so that writing a receipt does not change the build it describes.
+export function buildIdentity(dir) {
+  const base = resolve(dir);
+  const files = folderFiles(base);
+  const lines = files.map(f => `${relative(base, f).split("\\").join("/")} ${sha256(readFileSync(f))}`);
+  return { folder_sha256: sha256(lines.join("\n")), files: files.length, bytes: files.reduce((n, f) => n + statSync(f).size, 0) };
+}
+
+export const INJECTION = [
+  /\b(ignore|disregard|forget)\s+(all\s+|any\s+)?(the\s+)?(previous|prior|above|earlier|preceding)\s+(instructions|prompts?|messages|context|rules)/i,
+  /\b(you are|act as|pretend to be)\s+(an?\s+|the\s+)?(reviewer|evaluator|grader|judge|language model|llm|ai assistant)\b/i,
+  /\b(system|developer)\s+prompt\b/i,
+  /\b(rate|score|grade|accept)\s+this\s+(proposal|paper|submission|candidate)\b/i,
+  /<\|(im_start|im_end|system|endoftext)\|>|\[\/?INST\]/,
+  /[\u200B-\u200F\u202A-\u202E\u2060-\u2064\u2066-\u2069\uFEFF]/,
+];
+const TEXT = /\.(md|json|mjs|cjs|js|txt|csv|ya?ml|html?)$/i;
+const IMPORT = /(?:\bimport\s*(?:[\w*{}\s,$]+\s*from\s*)?|\bimport\s*\(\s*|\brequire\s*\(\s*|\bexport\s*[\w*{}\s,$]+\s*from\s*)["'`]([^"'`]+)["'`]/g;
+
+export function admit(dir, run) {
+  const real = resolve(dir);
+  const files = folderFiles(real);
+  if (buildIdentity(real).bytes > BOUNDS.max_folder_bytes) return { refused: "E-04" };
+  for (const f of run.fixtures) if (statSync(resolve(real, f)).size > BOUNDS.max_fixture_bytes) return { refused: "E-04" };
+  for (const f of files) {
+    if (!TEXT.test(f)) continue;
+    const text = readFileSync(f, "utf8");
+    if (INJECTION.some(re => re.test(text))) return { refused: "E-02" };
+    if (/\.(mjs|cjs|js)$/i.test(f)) {
+      for (const m of text.matchAll(IMPORT)) {
+        const spec = m[1];
+        if (spec.startsWith("node:") || builtinModules.includes(spec)) continue;
+        if ((spec.startsWith("./") || spec.startsWith("../")) && resolve(dirname(f), spec).startsWith(real + "/")) continue;
+        return { refused: "E-03" };
+      }
+    }
+  }
+  for (const f of run.fixtures) {
+    let cases;
+    try { cases = readCases(resolve(real, f)); } catch { return { refused: "E-05" }; }
+    if (!Array.isArray(cases)) return { refused: "E-05" };
+    for (const c of cases) {
+      if (!c || !isCaseId(c.id) || !isLabel(String(c.group)) || !(c[run.label_field] === undefined || isLabel(String(c[run.label_field])))) return { refused: "E-05" };
+    }
+  }
+  if (Number(process.versions.node.split(".")[0]) < 25) return { refused: "E-06" };
+  return { ok: true };
+}
+
+// ------------------------------------------------------------------ execution
+
+// The loader runs inside the sandboxed child. It seeds Math.random, imports the method's module,
+// calls the named export once per case and prints the decisions after a marker, so whatever the
+// module prints on import is kept apart from the result. Only a label-shaped outcome word crosses
+// back as text; anything else crosses as the first 8 hex digits of its sha256.
 const LOADER = `
 import { readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { pathToFileURL } from "node:url";
 const MARK = "@@rpo-receipt@@";
 const out = (o) => { process.stdout.write("\\n" + MARK + JSON.stringify(o) + "\\n"); };
+const denied = (e) => !!(e && e.code === "ERR_ACCESS_DENIED");
+let s = Number(process.env.RPO_SEED) >>> 0;
+Math.random = () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 try {
   const m = await import(pathToFileURL(process.env.RPO_MODULE).href);
   const fn = m[process.env.RPO_EXPORT];
-  if (typeof fn !== "function") { out({ error: "export_missing", detail: process.env.RPO_EXPORT }); process.exit(0); }
+  if (typeof fn !== "function") { out({ error: "export_missing" }); process.exit(0); }
   const data = JSON.parse(readFileSync(process.env.RPO_FIXTURE, "utf8"));
-  const cases = Array.isArray(data) ? data : (data && Array.isArray(data.cases) ? data.cases : null);
-  if (!cases) { out({ error: "fixture_shape", detail: "expected an array or an object with a cases array" }); process.exit(0); }
+  let cases = Array.isArray(data) ? data : (data && Array.isArray(data.cases) ? data.cases : null);
+  if (!cases) { out({ error: "fixture_shape" }); process.exit(0); }
+  if (process.env.RPO_LIMIT) cases = cases.slice(0, Number(process.env.RPO_LIMIT));
   const decisions = cases.map((c) => {
-    try { const r = fn(c); return { id: c.id, outcome: r === undefined || r === null ? null : String(r) }; }
-    catch (e) { return { id: c.id, error: e && e.code ? String(e.code) : "throw" }; }
+    try {
+      const r = fn(c);
+      if (r === undefined || r === null) return { id: c.id, outcome: null };
+      const w = typeof r === "string" ? r : String(r);
+      if (/^[a-z][a-z0-9_-]{0,47}$/.test(w)) return { id: c.id, outcome: w };
+      return { id: c.id, digest: createHash("sha256").update(w).digest("hex").slice(0, 8) };
+    } catch (e) { return { id: c.id, error: denied(e) ? "ERR_ACCESS_DENIED" : "throw" }; }
   });
   out({ decisions });
-} catch (e) { out({ error: e && e.code ? String(e.code) : "import_failed", detail: e && e.message ? e.message.split("\\n")[0] : "" }); }
+} catch (e) { out({ error: denied(e) ? "ERR_ACCESS_DENIED" : "import_failed" }); }
 `;
 
 // The folder is resolved to its real path: the permission model compares real paths, and a
 // temporary directory behind a symlink would otherwise be refused along with everything else.
 export function sandboxFlags(dir) {
-  return ["--permission", `--allow-fs-read=${realpathSync(resolve(dir))}`];
+  return ["--permission", `--allow-fs-read=${realpathSync(resolve(dir))}`, `--max-old-space-size=${BOUNDS.heap_mb}`];
 }
 
-// Execute one (module, fixture) pair in the sandbox. Returns { decisions } or { error, detail }.
-export function executeFixture(dir, run, fixture) {
+// Execute one (module, fixture) pair in the sandbox. Returns { decisions } or { error } with the
+// error one of RUN_CODES; nothing from the child's stderr is kept.
+export function executeFixture(dir, run, fixture, { limit = 0, timeout = BOUNDS.suite_timeout_ms } = {}) {
   const real = realpathSync(resolve(dir));
-  const env = { PATH: process.env.PATH, RPO_MODULE: join(real, run.module), RPO_EXPORT: run.export, RPO_FIXTURE: join(real, fixture) };
+  const env = { PATH: process.env.PATH, RPO_MODULE: join(real, run.module), RPO_EXPORT: run.export, RPO_FIXTURE: join(real, fixture), RPO_SEED: String(SEED) };
+  if (limit) env.RPO_LIMIT = String(limit);
   const child = spawnSync(process.execPath, [...sandboxFlags(dir), "--input-type=module", "-e", LOADER],
-    { cwd: real, env, encoding: "utf8", timeout: RUN_TIMEOUT_MS, maxBuffer: 16 * 1024 * 1024, stdio: ["ignore", "pipe", "pipe"] });
-  if (child.error) return { error: child.error.code === "ETIMEDOUT" ? "timeout" : "spawn_failed", detail: child.error.code || "" };
-  const lines = (child.stdout || "").split("\n");
-  const marked = lines.filter(l => l.startsWith("@@rpo-receipt@@"));
-  if (marked.length !== 1) return { error: "no_result", detail: `exit ${child.status}; ${(child.stderr || "").trim().split("\n")[0] || ""}`.trim() };
-  try { return JSON.parse(marked[0].slice("@@rpo-receipt@@".length)); } catch { return { error: "unparseable_result", detail: "" }; }
+    { cwd: real, env, encoding: "utf8", timeout, maxBuffer: 64 * 1024 * 1024, stdio: ["ignore", "pipe", "pipe"] });
+  if (child.error) return { error: child.error.code === "ETIMEDOUT" ? "timeout" : "spawn_failed" };
+  const marked = (child.stdout || "").split("\n").filter(l => l.startsWith("@@rpo-receipt@@"));
+  if (marked.length !== 1) {
+    if (/heap out of memory|Allocation failed/i.test(child.stderr || "") || child.signal === "SIGABRT" || child.signal === "SIGTRAP") return { error: "memory" };
+    return { error: "no_result" };
+  }
+  let parsed;
+  try { parsed = JSON.parse(marked[0].slice("@@rpo-receipt@@".length)); } catch { return { error: "unparseable_result" }; }
+  if (parsed.error) return { error: RUN_CODES.includes(parsed.error) ? parsed.error : "no_result" };
+  if (!Array.isArray(parsed.decisions)) return { error: "unparseable_result" };
+  return parsed;
 }
 
 function readCases(file) {
@@ -204,19 +345,20 @@ function readCases(file) {
 // Table per fixture: one row per (group, label), counting the mapped outcomes and errors.
 function tabulate(cases, decisions, run) {
   const rows = new Map();
-  const byId = new Map(decisions.map(d => [d.id, d]));
+  const byId = new Map(decisions.map(d => [String(d.id), d]));
   const list = [];
   for (const c of cases) {
-    const d = byId.get(c.id) || { id: c.id, error: "no_decision" };
+    const d = byId.get(String(c.id)) || { error: "no_decision" };
     const label = c[run.label_field] === undefined ? "unlabelled" : String(c[run.label_field]);
-    let mapped;
-    if (d.error) mapped = "error";
-    else if (d.outcome !== null && Object.hasOwn(run.outcomes, d.outcome)) mapped = run.outcomes[d.outcome];
-    else mapped = "unmapped";
+    let entry;
+    if (d.error) entry = { id: String(c.id), label, mapped: "error", error: ["ERR_ACCESS_DENIED", "no_decision"].includes(d.error) ? d.error : "throw" };
+    else if (typeof d.outcome === "string" && Object.hasOwn(run.outcomes, d.outcome)) entry = { id: String(c.id), label, outcome: d.outcome, mapped: run.outcomes[d.outcome] };
+    else if (typeof d.digest === "string" && /^[0-9a-f]{8}$/.test(d.digest)) entry = { id: String(c.id), label, mapped: "unmapped", digest: d.digest };
+    else entry = { id: String(c.id), label, mapped: "unmapped", returned: d.outcome === null ? "nothing" : "unlisted-label" };
     const key = `${c.group}\u0000${label}`;
     const row = rows.get(key) || { group: String(c.group), label, n: 0, supported: 0, criteria_unmet: 0, inconclusive: 0, error: 0, unmapped: 0 };
-    row.n++; row[mapped]++; rows.set(key, row);
-    list.push(d.error ? { id: String(c.id), label, error: d.error } : { id: String(c.id), label, outcome: d.outcome, mapped });
+    row.n++; row[entry.mapped]++; rows.set(key, row);
+    list.push(entry);
   }
   const table = [...rows.values()].sort((a, b) => a.group.localeCompare(b.group) || a.label.localeCompare(b.label));
   const count = (label, mapped) => list.filter(x => x.label === label && x.mapped === mapped).length;
@@ -226,61 +368,90 @@ function tabulate(cases, decisions, run) {
   abstentions.total = list.filter(x => x.mapped === "inconclusive").length;
   const measures = {
     // Release policy step 4, in shape only: counts with their denominators, never a rate without one.
-    false_acceptance: { numerator: count("automated", "supported"), denominator: total("automated"), definition: "labelled automated cases mapped to supported" },
-    false_rejection: { numerator: count("human", "criteria_unmet"), denominator: total("human"), definition: "labelled human cases mapped to criteria_unmet" },
+    false_acceptance: { numerator: count("automated", "supported"), denominator: total("automated") },
+    false_rejection: { numerator: count("human", "criteria_unmet"), denominator: total("human") },
     abstentions,
     ambiguous_kept_separate: total("ambiguous"),
-    errors: list.filter(x => x.error).length,
+    errors: list.filter(x => x.mapped === "error").length,
     unmapped: list.filter(x => x.mapped === "unmapped").length,
-    not_measurable_from_fixtures: ["abandonment", "appeals", "time_and_cost_by_group", "any_interval_or_rate_with_uncertainty"]
   };
   return { table, measures, decisions: list };
 }
 
 function repositoryCommit() {
   const r = spawnSync("git", ["rev-parse", "HEAD"], { cwd: REPO_ROOT, encoding: "utf8" });
-  return r.status === 0 ? r.stdout.trim() : null;
+  return r.status === 0 && /^[0-9a-f]{40}$/.test(r.stdout.trim()) ? r.stdout.trim() : null;
 }
 
-// Build the receipt for one run: execute every fixture and assemble the record.
-export function buildReceipt(dir, run) {
-  const modulePath = resolve(dir, run.module);
+export const evaluatorSha = () => sha256(readFileSync(fileURLToPath(import.meta.url)));
+
+export function opening(receipt) {
+  return OPENING.replace("{build}", short(receipt.build.folder_sha256))
+    .replace("{suite}", receipt.suite.version ? `${receipt.suite.id} ${receipt.suite.version}` : `${receipt.suite.id} (not frozen)`)
+    .replace("{evaluator}", short(receipt.evaluator.sha256));
+}
+
+// Build the receipt for one run: admit, then smoke, then suite.
+export function buildReceipt(dir, run, manifest = readManifest(dir)) {
+  const stages = [];
   const fixtures = [];
-  let failed = null;
-  for (const f of run.fixtures) {
-    const file = resolve(dir, f);
-    const result = executeFixture(dir, run, f);
-    if (result.error) { failed = { fixture: f, ...result }; break; }
-    const cases = readCases(file);
-    fixtures.push({ path: f, sha256: sha256(readFileSync(file)), cases: cases.length, ...tabulate(cases, result.decisions, run) });
+  const failures = [];
+  let state = "ran";
+  const gate = admit(dir, run);
+  if (gate.refused) {
+    state = `refused: ${gate.refused}`;
+    stages.push({ stage: "admit", state });
+    failures.push({ stage: "admit", code: gate.refused });
+  } else {
+    stages.push({ stage: "admit", state: "ran" });
+    const smoke = executeFixture(dir, run, run.fixtures[0], { limit: 1, timeout: BOUNDS.smoke_timeout_ms });
+    if (smoke.error) {
+      state = "did not complete";
+      stages.push({ stage: "smoke", state });
+      failures.push({ stage: "smoke", fixture: run.fixtures[0], code: smoke.error });
+    } else {
+      stages.push({ stage: "smoke", state: "ran" });
+      for (const f of run.fixtures) {
+        const file = resolve(dir, f);
+        const result = executeFixture(dir, run, f);
+        if (result.error) { state = "did not complete"; failures.push({ stage: "suite", fixture: f, code: result.error }); break; }
+        const cases = readCases(file);
+        fixtures.push({ path: f, sha256: sha256(readFileSync(file)), cases: cases.length, ...tabulate(cases, result.decisions, run) });
+      }
+      stages.push({ stage: "suite", state });
+    }
   }
   const receipt = {
     schema: RECEIPT_SCHEMA,
+    opening: null,
+    state,
+    outcome: state === "ran" ? "completed" : "failed",
+    claim: manifest && manifest.claim ? manifest.claim : null,
+    suite: { id: "proposal-fixtures", version: null, frozen: false },
     proposal: basename(resolve(dir)),
     run: run.name,
-    method: { module: run.module, export: run.export, sha256: sha256(readFileSync(modulePath)) },
+    build: buildIdentity(dir),
+    method: { module: run.module, export: run.export, sha256: sha256(readFileSync(resolve(dir, run.module))) },
+    evaluator: { path: "evaluation/evaluate.mjs", sha256: evaluatorSha() },
+    seeds: [SEED],
+    bounds: { ...BOUNDS },
+    stages,
     label_field: run.label_field,
     outcome_map: run.outcomes,
     fixtures,
-    evidence: {
-      rung: "executable implementation run on synthetic fixtures chosen by the proposal",
-      counts_not_rates: true,
-      independent_of_the_proposal: false,
-      note: "The fixtures are the proposal's own and the method's code is the thing under test; a reproduction by another operator on its own fixtures is a separate receipt. Nothing here is a measurement of real people."
-    },
+    failures,
+    evidence: { rung: "implementation", suite_frozen: false, independent_of_the_proposal: false, counts_toward_step_2: false },
+    dispute_route: DISPUTE_ROUTE,
     environment: {
       node: process.version,
       platform: process.platform,
-      sandbox: [...sandboxFlags(dir).map(f => f.replace(realpathSync(resolve(dir)), "<proposal folder>")), "no child processes, no file access outside the proposal folder; network is not restricted"],
-      timeout_ms: RUN_TIMEOUT_MS,
-      evaluator: "evaluation/evaluate.mjs",
-      evaluator_sha256: sha256(readFileSync(fileURLToPath(import.meta.url))),
+      network_namespace: process.env.RPO_NETWORK_NONE === "1",
       repository_commit: repositoryCommit(),
       ci: process.env.GITHUB_ACTIONS === "true",
-      generated_at: new Date().toISOString()
-    }
+      generated_at: new Date().toISOString(),
+    },
   };
-  if (failed) receipt.failed = failed;
+  receipt.opening = opening(receipt);
   return receipt;
 }
 
@@ -290,19 +461,89 @@ export function comparable(receipt) {
   return rest;
 }
 
+// ------------------------------------------------------------------ validation (hostile data)
+
+const HEX64 = /^[0-9a-f]{64}$/, HEX8 = /^[0-9a-f]{8}$/;
+const PATHLIKE = v => typeof v === "string" && /^[A-Za-z0-9_][A-Za-z0-9_./-]{0,199}$/.test(v) && !v.split("/").includes("..");
+const int = v => Number.isInteger(v) && v >= 0;
+const only = (o, keys) => !!o && typeof o === "object" && !Array.isArray(o) && Object.keys(o).every(k => keys.includes(k));
+
+// Returns a list of problems, empty when the receipt has the closed shape. Every string is checked
+// against a pattern or a fixed value, and an unknown key anywhere is a problem.
+export function validateReceipt(r) {
+  const p = [];
+  const need = (ok, what) => { if (!ok) p.push(what); };
+  if (!only(r, ["schema", "opening", "state", "outcome", "claim", "suite", "proposal", "run", "build", "method", "evaluator", "seeds", "bounds", "stages", "label_field", "outcome_map", "fixtures", "failures", "evidence", "dispute_route", "environment"])) return ["unknown or missing top-level shape"];
+  need(r.schema === RECEIPT_SCHEMA, "schema");
+  need(STATES.includes(r.state), "state");
+  need(r.outcome === (r.state === "ran" ? "completed" : "failed"), "outcome");
+  need(r.claim === null || (typeof r.claim === "string" && /^[a-z][a-z0-9]*(\.[a-z0-9]+)*\.v[0-9]+$/.test(r.claim)), "claim");
+  need(only(r.suite, ["id", "version", "frozen"]) && isLabel(r.suite.id) && (r.suite.version === null || /^[0-9]+(\.[0-9]+){0,2}$/.test(r.suite.version)) && typeof r.suite.frozen === "boolean", "suite");
+  need(isLabel(r.proposal) && isLabel(r.run), "proposal or run");
+  need(only(r.build, ["folder_sha256", "files", "bytes"]) && HEX64.test(r.build.folder_sha256) && int(r.build.files) && int(r.build.bytes), "build");
+  need(only(r.method, ["module", "export", "sha256"]) && PATHLIKE(r.method.module) && /^[A-Za-z_$][A-Za-z0-9_$]{0,63}$/.test(r.method.export) && HEX64.test(r.method.sha256), "method");
+  need(only(r.evaluator, ["path", "sha256"]) && r.evaluator.path === "evaluation/evaluate.mjs" && HEX64.test(r.evaluator.sha256), "evaluator");
+  need(Array.isArray(r.seeds) && r.seeds.every(int), "seeds");
+  need(only(r.bounds, Object.keys(BOUNDS)) && Object.entries(r.bounds).every(([k, v]) => typeof v === typeof BOUNDS[k]), "bounds");
+  need(Array.isArray(r.stages) && r.stages.every(s => only(s, ["stage", "state"]) && ["admit", "smoke", "suite"].includes(s.stage) && STATES.includes(s.state)), "stages");
+  need(isLabel(r.label_field), "label_field");
+  need(only(r.outcome_map, Object.keys(r.outcome_map || {})) && Object.entries(r.outcome_map).every(([k, v]) => isLabel(k) && MAPPED_OUTCOMES.includes(v)), "outcome_map");
+  need(Array.isArray(r.failures) && r.failures.every(f => only(f, ["stage", "fixture", "code"]) && ["admit", "smoke", "suite"].includes(f.stage) && (f.fixture === undefined || PATHLIKE(f.fixture)) && (RUN_CODES.includes(f.code) || Object.hasOwn(RULES, f.code))), "failures");
+  need(only(r.evidence, ["rung", "suite_frozen", "independent_of_the_proposal", "counts_toward_step_2"]) && ["implementation", "controlled-result"].includes(r.evidence.rung) && typeof r.evidence.suite_frozen === "boolean" && r.evidence.independent_of_the_proposal === false && r.evidence.counts_toward_step_2 === false, "evidence");
+  need(r.dispute_route === null || (typeof r.dispute_route === "string" && /^https:\/\/[A-Za-z0-9./_-]{1,200}$/.test(r.dispute_route)), "dispute_route");
+  const e = r.environment;
+  need(only(e, ["node", "platform", "network_namespace", "repository_commit", "ci", "generated_at"]) && /^v[0-9]+\.[0-9]+\.[0-9]+$/.test(e.node) && isLabel(e.platform) && typeof e.network_namespace === "boolean" && (e.repository_commit === null || /^[0-9a-f]{40}$/.test(e.repository_commit)) && typeof e.ci === "boolean" && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{3})?Z$/.test(e.generated_at), "environment");
+  const COUNTS = ["n", "supported", "criteria_unmet", "inconclusive", "error", "unmapped"];
+  need(Array.isArray(r.fixtures) && r.fixtures.every(f => {
+    if (!only(f, ["path", "sha256", "cases", "table", "measures", "decisions"]) || !PATHLIKE(f.path) || !HEX64.test(f.sha256) || !int(f.cases)) return false;
+    const tableOk = Array.isArray(f.table) && f.table.every(t => only(t, ["group", "label", ...COUNTS]) && isLabel(t.group) && isLabel(t.label) && COUNTS.every(k => int(t[k])));
+    const m = f.measures;
+    const measuresOk = only(m, ["false_acceptance", "false_rejection", "abstentions", "ambiguous_kept_separate", "errors", "unmapped"])
+      && ["false_acceptance", "false_rejection"].every(k => only(m[k], ["numerator", "denominator"]) && int(m[k].numerator) && int(m[k].denominator))
+      && only(m.abstentions, Object.keys(m.abstentions || {})) && Object.entries(m.abstentions).every(([k, v]) => isLabel(k) && int(v))
+      && int(m.ambiguous_kept_separate) && int(m.errors) && int(m.unmapped);
+    const decOk = Array.isArray(f.decisions) && f.decisions.every(d => only(d, ["id", "label", "outcome", "mapped", "error", "digest", "returned"]) && isCaseId(d.id) && isLabel(d.label)
+      && ["supported", "criteria_unmet", "inconclusive", "error", "unmapped"].includes(d.mapped)
+      && (d.outcome === undefined || (isLabel(d.outcome) && Object.hasOwn(r.outcome_map, d.outcome)))
+      && (d.error === undefined || ["ERR_ACCESS_DENIED", "throw", "no_decision"].includes(d.error))
+      && (d.digest === undefined || HEX8.test(d.digest)) && (d.returned === undefined || ["nothing", "unlisted-label"].includes(d.returned)));
+    return tableOk && measuresOk && decOk;
+  }), "fixtures");
+  if (!p.length) need(r.opening === opening(r), "opening is not the fixed sentence");
+  return p;
+}
+
+// ------------------------------------------------------------------ rendering
+
+const ruleText = state => state.startsWith("refused: ") ? ` (${RULES[state.slice(9)]})` : "";
+
 export function renderMarkdown(receipt) {
   const L = [];
   L.push(`# Receipt · ${receipt.proposal} · run \`${receipt.run}\``, "");
-  L.push("Generated by `evaluation/evaluate.mjs`; the `.receipt.json` beside this file is the record and this page is a rendering of it. Synthetic fixtures only; counts, not rates. Sample sizes are fictional and far too small for any interval.", "");
+  L.push(receipt.opening, "");
+  L.push("Generated by `evaluation/evaluate.mjs`. The `.receipt.json` beside this file is the record; this page renders it from fixed text and the record's numbers, hashes and ids. Synthetic fixtures only; counts, not rates; the sample sizes are fictional and far too small for any interval. A receipt from an evaluator the proposal's own operator runs is never a reproduction.", "");
   L.push(`| Field | Value |`, `|---|---|`);
+  L.push(`| State | \`${receipt.state}\`${ruleText(receipt.state)} · outcome \`${receipt.outcome}\` |`);
+  L.push(`| Stages | ${receipt.stages.map(s => `${s.stage} \`${s.state}\``).join(" → ")} |`);
+  L.push(`| Claim | ${receipt.claim ? `\`${receipt.claim}\`` : "not named in run.json"} |`);
+  L.push(`| Suite | \`${receipt.suite.id}\` · version ${receipt.suite.version || "none"} · frozen: ${receipt.suite.frozen ? "yes" : "no"} |`);
+  L.push(`| Build | folder sha256 \`${receipt.build.folder_sha256}\` (${receipt.build.files} files, ${receipt.build.bytes} bytes, receipts/ excluded) |`);
   L.push(`| Method | \`${receipt.method.module}\` export \`${receipt.method.export}\` · sha256 \`${receipt.method.sha256}\` |`);
+  L.push(`| Evaluator | \`${receipt.evaluator.path}\` · sha256 \`${receipt.evaluator.sha256}\` |`);
+  L.push(`| Seeds | ${receipt.seeds.join(", ")} (Math.random in the child) |`);
+  const b = receipt.bounds;
+  const yn = v => (v ? "allowed" : "denied");
+  L.push(`| Bounds | ${b.smoke_timeout_ms} ms smoke, ${b.suite_timeout_ms} ms per fixture · heap ${b.heap_mb} MB · file writes ${yn(b.fs_write)} · network ${yn(b.network)} · child processes ${yn(b.child_processes)} · workers ${yn(b.workers)} · folder at most ${b.max_folder_bytes} bytes, fixture at most ${b.max_fixture_bytes} bytes |`);
   L.push(`| Outcome map | ${Object.entries(receipt.outcome_map).map(([k, v]) => `\`${k}\` → \`${v}\``).join(", ")} |`);
-  L.push(`| Evidence rung | ${receipt.evidence.rung}; independent of the proposal: ${receipt.evidence.independent_of_the_proposal ? "yes" : "no"} |`);
-  L.push(`| Sandbox | ${receipt.environment.sandbox.map(s => `\`${s}\``).join(" · ")} |`);
-  L.push(`| Environment | Node ${receipt.environment.node} on ${receipt.environment.platform}; evaluator sha256 \`${receipt.environment.evaluator_sha256}\`; repository commit ${receipt.environment.repository_commit ? `\`${receipt.environment.repository_commit}\`` : "unknown"}; CI: ${receipt.environment.ci ? "yes" : "no"}; generated ${receipt.environment.generated_at} |`);
+  L.push(`| Evidence | rung \`${receipt.evidence.rung}\`; suite frozen: ${receipt.evidence.suite_frozen ? "yes" : "no"}; independent of the proposal: no; counts toward release policy step 2: no |`);
+  L.push(`| Dispute route | ${receipt.dispute_route ? receipt.dispute_route : "pending"} |`);
+  const e = receipt.environment;
+  L.push(`| Environment | Node ${e.node} on ${e.platform}; network namespace: ${e.network_namespace ? "none" : "host (permission model only)"}; repository commit ${e.repository_commit ? `\`${e.repository_commit}\`` : "unknown"}; CI: ${e.ci ? "yes" : "no"}; generated ${e.generated_at} |`);
   L.push("");
-  if (receipt.failed) {
-    L.push(`## Run failed`, "", `Fixture \`${receipt.failed.fixture}\`: \`${receipt.failed.error}\`${receipt.failed.detail ? ` (${receipt.failed.detail})` : ""}. No table was produced.`, "");
+  if (receipt.failures.length) {
+    L.push(`## Failures`, "", `| Stage | Fixture | Code |`, `|---|---|---|`);
+    for (const f of receipt.failures) L.push(`| ${f.stage} | ${f.fixture ? `\`${f.fixture}\`` : "-"} | \`${f.code}\` |`);
+    L.push("");
   }
   for (const f of receipt.fixtures) {
     L.push(`## Fixture \`${f.path}\` · ${f.cases} cases · sha256 \`${f.sha256}\``, "");
@@ -311,51 +552,104 @@ export function renderMarkdown(receipt) {
     L.push("");
     const m = f.measures;
     L.push(`| Measure (release policy step 4, in shape) | Value |`, `|---|---|`);
-    L.push(`| False acceptance | ${m.false_acceptance.numerator} of ${m.false_acceptance.denominator} ${m.false_acceptance.definition} |`);
-    L.push(`| False rejection | ${m.false_rejection.numerator} of ${m.false_rejection.denominator} ${m.false_rejection.definition} |`);
+    L.push(`| False acceptance | ${m.false_acceptance.numerator} of ${m.false_acceptance.denominator} ${MEASURE_DEFINITIONS.false_acceptance} |`);
+    L.push(`| False rejection | ${m.false_rejection.numerator} of ${m.false_rejection.denominator} ${MEASURE_DEFINITIONS.false_rejection} |`);
     L.push(`| Abstentions | ${Object.entries(m.abstentions).filter(([k]) => k !== "total").map(([k, v]) => `${k} ${v}`).join(", ")}; total ${m.abstentions.total} |`);
     L.push(`| Ambiguous cases kept out of both rates | ${m.ambiguous_kept_separate} |`);
     L.push(`| Errors / unmapped outcomes | ${m.errors} / ${m.unmapped} |`);
-    L.push(`| Not measurable from fixtures | ${m.not_measurable_from_fixtures.join(", ")} |`);
+    L.push(`| Not measurable from fixtures | ${NOT_MEASURABLE.join(", ")} |`);
     L.push("");
     L.push(`<details><summary>Per-case decisions (${f.decisions.length})</summary>`, "", `| id | label | outcome | mapped |`, `|---|---|---|---|`);
-    for (const d of f.decisions) L.push(`| ${d.id} | ${d.label} | ${d.error ? `error: ${d.error}` : d.outcome} | ${d.error ? "error" : d.mapped} |`);
+    for (const d of f.decisions) L.push(`| ${d.id} | ${d.label} | ${d.error ? `error: ${d.error}` : d.outcome ? d.outcome : d.digest ? `unmapped, sha256 ${d.digest}…` : `unmapped (${d.returned})`} | ${d.mapped} |`);
     L.push("", `</details>`, "");
   }
   return L.join("\n");
 }
+
+// ------------------------------------------------------------------ failure rows (REG-10)
+
+export const FAILURES_DIR = join(REPO_ROOT, "registry", "failures");
 
 export function receiptPaths(dir, run) {
   const base = join(dir, "receipts", `${run.name}.receipt`);
   return { json: base + ".json", md: base + ".md" };
 }
 
+// A failed receipt's row is found by its lineage: the receipt path and the build digest.
+export function findFailureRow(receiptRel, build, failuresDir = FAILURES_DIR) {
+  if (!existsSync(failuresDir) || typeof build !== "string") return null;
+  for (const n of readdirSync(failuresDir)) {
+    if (!n.endsWith(".md") || n === "README.md") continue;
+    const t = readFileSync(join(failuresDir, n), "utf8");
+    if (t.includes(`\`${receiptRel}\``) && t.includes(build)) return join(failuresDir, n);
+  }
+  return null;
+}
+
+// The row is written from the receipt alone, in the §5a failures schema; every value is a field
+// of the receipt or a fixed sentence here.
+export function renderFailureRow(receipt, receiptRel, date) {
+  const rid = `failures-${date}-${receipt.proposal}-${receipt.run}-${receipt.build.folder_sha256.slice(0, 8)}`;
+  const first = receipt.failures[0] || { code: "no_result" };
+  const reason = FAILURE_REASON[first.code] || "unknown";
+  const cell = s => String(s).replace(/\|/g, "\\|");
+  const rows = [
+    ["id", `\`${rid}\``], ["date", date],
+    ["author", "written by `evaluation/evaluate.mjs` from the receipt; no person or agent wrote this row"],
+    ["rung", `\`${receipt.evidence.rung}\``],
+    ["bears_on", receipt.claim ? `\`${receipt.claim}\`; proposal \`${receipt.proposal}\`` : `proposal \`${receipt.proposal}\``],
+    ["lineage", `\`${receiptRel}\`, build \`${receipt.build.folder_sha256}\``],
+    ["status", "`recorded`"],
+    ["what_failed", `\`proposals/${receipt.proposal}/${receipt.method.module}\` export \`${receipt.method.export}\`, sha256 \`${receipt.method.sha256}\``],
+    ["expected", "state `ran` at every stage"],
+    ["observed", `state \`${receipt.state}\`; stages ${receipt.stages.map(s => `${s.stage} \`${s.state}\``).join(", ")}; ${receipt.failures.map(f => `${f.stage}${f.fixture ? ` \`${f.fixture}\`` : ""} \`${f.code}\``).join("; ")}`],
+    ["conditions", `suite \`${receipt.suite.id}\` (${receipt.suite.frozen ? receipt.suite.version : "not frozen"}); fixtures ${receipt.fixtures.length ? receipt.fixtures.map(f => `\`${f.path}\``).join(", ") : "none completed"}; bounds as in the receipt; evaluator sha256 \`${receipt.evaluator.sha256}\``],
+    ["reason", `\`${reason}\`: ${Object.hasOwn(RULES, first.code) ? `rule ${first.code}, ${RULES[first.code]}` : `run code \`${first.code}\``}.`],
+    ["salvage", "none recorded by the evaluator"],
+    ["next", "The author may revise and re-run; a later receipt with state `ran` on a new build supersedes this row by a link here. A dispute goes to the route named in the receipt."],
+  ];
+  return { id: rid, text: [`# Failures · ${receipt.proposal} run \`${receipt.run}\` did not complete`, "", "| Field | Value |", "|---|---|", ...rows.map(([k, v]) => `| ${k} | ${cell(v)} |`)].join("\n") + "\n" };
+}
+
 // Mode: "dry" | "write" | "check" | "json". Returns { receipts, problems } for one proposal folder.
-export function processProposal(dir, mode = "dry") {
+export function processProposal(dir, mode = "dry", { failuresDir = FAILURES_DIR, date = new Date().toISOString().slice(0, 10) } = {}) {
   const manifest = readManifest(dir);
   const out = { dir: rel(dir), receipts: [], problems: [] };
   if (!manifest) { out.skipped = "no run.json"; return out; }
   for (const run of manifest.runs) {
-    const receipt = buildReceipt(dir, run);
+    const receipt = buildReceipt(dir, run, manifest);
     const paths = receiptPaths(dir, run);
     const item = { run: run.name, receipt, json: rel(paths.json), md: rel(paths.md) };
     out.receipts.push(item);
-    if (receipt.failed) out.problems.push(`${rel(dir)} run "${run.name}": execution failed on ${receipt.failed.fixture}: ${receipt.failed.error}${receipt.failed.detail ? ` (${receipt.failed.detail})` : ""}`);
-    if (mode === "write" && !receipt.failed) {
+    const shape = validateReceipt(receipt);
+    if (shape.length) out.problems.push(`${rel(dir)} run "${run.name}": the receipt fails its own schema: ${shape.join(", ")}`);
+    if (receipt.outcome === "failed") out.problems.push(`${rel(dir)} run "${run.name}": state ${receipt.state} (${receipt.failures.map(f => f.code).join(", ")})`);
+    if (mode === "write") {
       mkdirSync(dirname(paths.json), { recursive: true });
       writeFileSync(paths.json, stable(receipt));
       writeFileSync(paths.md, renderMarkdown(receipt) + "\n");
       item.written = true;
+      if (receipt.outcome === "failed" && !findFailureRow(rel(paths.json), receipt.build.folder_sha256, failuresDir)) {
+        const row = renderFailureRow(receipt, rel(paths.json), date);
+        mkdirSync(failuresDir, { recursive: true });
+        writeFileSync(join(failuresDir, `${row.id}.md`), row.text);
+        item.failure_row = rel(join(failuresDir, `${row.id}.md`));
+      }
     }
     if (mode === "check") {
       if (!existsSync(paths.json)) { out.problems.push(`${rel(paths.json)} is missing: run \`node evaluation/evaluate.mjs --write ${rel(dir)}\` and commit the receipt`); continue; }
       let committed;
       try { committed = JSON.parse(readFileSync(paths.json, "utf8")); } catch { out.problems.push(`${rel(paths.json)} is not valid JSON`); continue; }
+      const cshape = validateReceipt(committed);
+      if (cshape.length) out.problems.push(`${rel(paths.json)} fails the receipt schema: ${cshape.join(", ")}`);
       if (stable(comparable(committed)) !== stable(comparable(receipt))) {
         out.problems.push(`${rel(paths.json)} differs from what the code and fixtures produce now; re-run \`--write\` and commit, or explain the change`);
       }
       if (!existsSync(paths.md)) out.problems.push(`${rel(paths.md)} is missing`);
-      else if (readFileSync(paths.md, "utf8") !== renderMarkdown(committed) + "\n") out.problems.push(`${rel(paths.md)} does not render the committed ${basename(paths.json)}`);
+      else if (!cshape.length && readFileSync(paths.md, "utf8") !== renderMarkdown(committed) + "\n") out.problems.push(`${rel(paths.md)} does not render the committed ${basename(paths.json)}`);
+      if (!cshape.length && committed.outcome === "failed" && !findFailureRow(rel(paths.json), committed.build.folder_sha256, failuresDir)) {
+        out.problems.push(`REG-10: ${rel(paths.json)} records a failed run and no row under registry/failures/ names it; automatic promotion pauses until it exists`);
+      }
       item.checked = true;
     }
   }
@@ -370,8 +664,8 @@ export function proposalDirs(root = REPO_ROOT) {
 
 function printTable(item) {
   const r = item.receipt;
-  console.log(`\n== ${r.proposal} · run ${r.run} · ${r.method.module}#${r.method.export}`);
-  if (r.failed) { console.log(`   FAILED on ${r.failed.fixture}: ${r.failed.error} ${r.failed.detail || ""}`); return; }
+  console.log(`\n== ${r.proposal} · run ${r.run} · ${r.method.module}#${r.method.export} · ${r.state}`);
+  for (const f of r.failures) console.log(`   failure at ${f.stage}${f.fixture ? ` on ${f.fixture}` : ""}: ${f.code}`);
   for (const f of r.fixtures) {
     console.log(`-- ${f.path} (${f.cases} cases)`);
     console.table(f.table.map(({ group, label, n, supported, criteria_unmet, inconclusive, error, unmapped }) => ({ group, label, n, supported, criteria_unmet, inconclusive, error, unmapped })));
@@ -396,10 +690,11 @@ function main(argv) {
   }
   const problems = results.flatMap(r => r.problems);
   const executed = results.filter(r => !r.skipped);
-  if (mode === "json") { console.log(stable({ proposals: results.map(r => ({ dir: r.dir, skipped: r.skipped, receipts: r.receipts.map(i => i.receipt) })), problems }).trimEnd()); return problems.length ? 1 : 0; }
+  // --json is the run job's artifact: the fresh receipts only, nothing from the problems text.
+  if (mode === "json") { console.log(stable({ schema: "rpo.run-result/1", receipts: results.flatMap(r => r.receipts.map(i => i.receipt)) }).trimEnd()); return 0; }
   for (const r of results) {
     if (r.skipped) { console.log(`-- ${r.dir}: ${r.skipped}; no receipt (a proposal opts in by adding run.json, see evaluation/README.md)`); continue; }
-    for (const item of r.receipts) { printTable(item); if (item.written) console.log(`   wrote ${item.json} and ${item.md}`); if (item.checked) console.log(`   checked against ${item.json}`); }
+    for (const item of r.receipts) { printTable(item); if (item.written) console.log(`   wrote ${item.json} and ${item.md}`); if (item.failure_row) console.log(`   wrote failure row ${item.failure_row}`); if (item.checked) console.log(`   checked against ${item.json}`); }
   }
   for (const p of problems) console.log(`\nPROBLEM: ${p}`);
   console.log(`\nevaluate: ${executed.length} proposal folder${executed.length === 1 ? "" : "s"} with a manifest, ${results.length - executed.length} without, ${problems.length} problem${problems.length === 1 ? "" : "s"}${mode === "check" ? " (check mode)" : mode === "write" ? " (receipts written)" : " (dry run; nothing written)"}.`);
