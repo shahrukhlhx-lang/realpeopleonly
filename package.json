@@ -1,0 +1,16 @@
+{
+  "name": "realpeopleonly",
+  "version": "0.1.0",
+  "description": "Open problem, public record and offline evaluation tool for evidence of human participation",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test",
+    "example": "node evaluation/compare.mjs evaluation/fixtures/improvement.json",
+    "check:public": "node scripts/check-public.mjs"
+  }
+}

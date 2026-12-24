@@ -1,0 +1,14 @@
+{
+  "cases": [
+    {"id": "standard-1", "group": "standard", "participant": "human", "baseline": "criteria_unmet", "candidate": "supported"},
+    {"id": "standard-2", "group": "standard", "participant": "human", "baseline": "inconclusive", "candidate": "supported"},
+    {"id": "standard-3", "group": "standard", "participant": "human", "baseline": "supported", "candidate": "supported"},
+    {"id": "standard-4", "group": "standard", "participant": "automated", "baseline": "criteria_unmet", "candidate": "criteria_unmet"},
+    {"id": "standard-5", "group": "standard", "participant": "automated", "baseline": "inconclusive", "candidate": "inconclusive"},
+    {"id": "assistive-1", "group": "assistive", "participant": "human", "baseline": "supported", "candidate": "criteria_unmet"},
+    {"id": "assistive-2", "group": "assistive", "participant": "human", "baseline": "supported", "candidate": "supported"},
+    {"id": "assistive-3", "group": "assistive", "participant": "human", "baseline": "supported", "candidate": "supported"},
+    {"id": "assistive-4", "group": "assistive", "participant": "automated", "baseline": "criteria_unmet", "candidate": "criteria_unmet"},
+    {"id": "assistive-5", "group": "assistive", "participant": "automated", "baseline": "inconclusive", "candidate": "inconclusive"}
+  ]
+}

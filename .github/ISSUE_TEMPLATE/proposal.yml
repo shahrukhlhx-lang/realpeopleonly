@@ -1,0 +1,36 @@
+name: Propose a method
+description: Describe a human experience and the evidence that could support a participation claim, before writing the pull request.
+labels: [proposal]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A finished proposal is a pull request built from `proposals/TEMPLATE.md`. Use this form to put an idea in front of others first, or when you cannot open a pull request yet. Synthetic examples only.
+  - type: textarea
+    id: journey
+    attributes:
+      label: What should a person experience?
+      description: Describe a single action and the precise claim. Use fictional examples.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: How could an independent team test it?
+      description: Include a competing explanation for the same observation, a failure case and how to measure uncertainty.
+    validations:
+      required: true
+  - type: textarea
+    id: safeguards
+    attributes:
+      label: Data, accessibility and correction
+      description: What is processed, what expires, how a person using assistive technology takes part, and how someone could dispute a mistake.
+    validations:
+      required: true
+  - type: input
+    id: provenance
+    attributes:
+      label: Operator, agent use and affiliations
+      description: The operator you act under (see participants/), whether an agent prepared this and which, and any link to another operator or proposal.
+    validations:
+      required: true
