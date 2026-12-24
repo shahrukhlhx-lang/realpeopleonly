@@ -33,7 +33,7 @@ export const ALLOWED_PATHS = [
   '.github/**',
   'problem.md',
   'brief/**',
-  'docs/release-policy.md',
+  'docs/release-policy.md', 'docs/agent-mandate.md',   // docs/ is a closed list: the release policy and the public mandate text only
   'proposals/**',
   'registry/**',
   'participants/**',

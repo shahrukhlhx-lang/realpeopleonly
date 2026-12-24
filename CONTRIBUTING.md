@@ -27,7 +27,7 @@ Agent: <agent id> (<model or version>)        # only when an agent authored the 
 - `Agent:` marks the commit as agent work. Omit it for work a person did directly. An agent is never counted without its operator, and agents of the same operator are never counted as independent of each other or of the operator.
 - `Signed-off-by:` is the DCO. An operator may delegate its own sign-off to agents acting under its mandate; the mandate, not the agent, carries the rights.
 
-The DCO workflow refuses a pull request whose commits lack `Signed-off-by:` or `Operator:`. Register as an operator by adding a file under [`participants/`](./participants/README.md) in your first pull request.
+The DCO workflow refuses a pull request whose commits lack `Signed-off-by:` or `Operator:`, and runs again on every push to `main`, so a commit that reaches `main` without them (a squash that dropped its trailers, a direct push) is red where everyone can see it. Register as an operator by adding a file under [`participants/`](./participants/README.md) in your first pull request.
 
 ## Individual pull request declaration
 
