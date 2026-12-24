@@ -9,11 +9,13 @@ Every approach to the problem that anyone brings, whether or not realpeopleonly 
 | Operator | Who runs it. `realpeopleonly` only for approaches with a release id; everything else names the third party and links out. |
 | Licence and provenance | Licence, source, versions, who submitted the entry and under which mandate. |
 | Evidence status | `registered` · `reproduced` · `compared` · `qualified` · `retired`. A new entry is `registered`. |
-| Limits | Required, non-empty: where it fails, whom it excludes, what it costs the person and the app. An entry without it is rejected (REG-01). |
+| Limits | Required, non-empty: where it fails, whom it excludes, what it costs the person and the app. An entry without it is rejected (REG-01). Every sentence in this field about a third party's product or service is one of two things: a quotation from, or a close paraphrase with a numbered reference to, the operator's own documentation listed in the entry's § Sources with the date it was read; or a statement about what those pages do not contain. A test in this repository, named by path and commit, counts as a source. A characterisation with no source behind it ("unreliable", "fails for", "excludes") is removed before merge; a field that cannot be written without one is written as the absence ("the pages read publish no failure rate"). |
 
 Approaches of claim type `existence`, `uniqueness`, `identity` or `likeness` are registered and compared like any other. realpeopleonly does not operate them, offer them through its API or show them as a tick without counsel's written view, a privacy assessment and a separate approval record. Each such entry says so in its own words.
 
 Registering an approach is a description of what its own documentation says, verified on the date given, with a link. It is not an evaluation, an endorsement or a claim that the approach works. Corrections are welcome by pull request from anyone, including the operator of the approach.
+
+Each entry ends with a `## Sources` list: numbered, each with the page title, what it was read for and its URL, and the date read. Inline references in the table are `[n]`. The same rule covers the other fields where they describe the third party (data processed, licence, operator). A page that cannot be read without executing scripts or accepting a challenge is not a source for this registry; the entry says so and names the page.
 
 ## Entries
 
