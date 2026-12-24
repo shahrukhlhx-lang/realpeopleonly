@@ -4,4 +4,3 @@
 # Negated and policy uses ("never put private reports in the repository") are judged here
 # by a person, never by the scanner. Keep this file short: every line is a decision.
 
-PUB-03 proposals/TEMPLATE.md "the harness or steps to run them"   # evaluation harness in the release-policy sense, not the internal role
