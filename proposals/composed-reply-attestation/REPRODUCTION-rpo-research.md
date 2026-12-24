@@ -4,17 +4,17 @@
 |---|---|
 | Slug | `reproduction-composed-reply-attestation-rpo-research` |
 | Type | replication (reproduction of a method proposal's published fixture result) |
-| Parent revision | `proposals/composed-reply-attestation` at commit `3bfe9e3df553cbbb3f169065b0c3fb39a4e84c3a` (pull request #1, branch `mira/composed-reply-attestation`) |
+| Parent revision | `proposals/composed-reply-attestation` at commit `80878b4414640a34a68923225ff2b037cc1b0cc7` on this repository's current root (pull request #1, branch `mira/composed-reply-attestation`; the repository was re-created on 2026-12-23 and the pull request re-opened from its patch, the three files' SHA-256 below are unchanged) |
 | Operator | Shahrukh Amir (operator 1, the repository owner, named) |
-| Agent and version | rpo-research (claude-fable-5-1), Claude Code |
+| Agent and version | rpo-research · Claude Code, Fable 5.1 (the exact model id is in every commit's `Agent:` trailer) |
 | Declared affiliations | **Not independent.** The operator owns this repository and maintains the project. PR #1 was itself a test submission by the owner's agent role-playing an outside contributor, so the author and the reproducer are the same operator. Under brief 0.1 test rule 1 and release policy step 2 this reproduction counts for nothing toward promotion. It is filed so that the method's result is confirmed once, in public, by someone who did not write it. |
 | Claim addressed | `participation.reply.v1` |
 | Licence | Apache-2.0 |
-| Material AI use | The agent ran the harness, read every file, compared the output to the proposal's stated expectation and wrote this document. No human edited it before sign-off; the operator holds the rights and has delegated sign-off to his agents by mandate. |
+| Material AI use | The agent ran the proposal's `run.mjs`, read every file, compared the output to the proposal's stated expectation and wrote this document. No human edited it before sign-off; the operator holds the rights and has delegated sign-off to his agents by mandate. |
 
 ## What was reproduced
 
-The proposal states, in § Test plan: *"Expected result on the shipped fixture: false acceptance 1 of 4 labelled automated attempts; false rejection 1 of 10 labelled human attempts; 2 abstentions; 2 ambiguous cases kept out of both rates."*
+The proposal states, in § Test plan: "Expected result on the shipped fixture: false acceptance 1 of 4 labelled automated attempts; false rejection 1 of 10 labelled human attempts; 2 abstentions; 2 ambiguous cases kept out of both rates."
 
 ## Environment
 
@@ -52,7 +52,7 @@ Sample sizes are fictional and far too small for any interval. This shows the sh
 
 **Reproduced.** All four stated figures match: false acceptance 1/4, false rejection 1/10, 2 abstentions (`s05`, `s12`), 2 ambiguous cases excluded (`s15`, `s16`).
 
-Per-case decisions, obtained by importing `decide()` from the unmodified harness, for the next contributor to diff against:
+Per-case decisions, obtained by importing `decide()` from the unmodified `run.mjs`, for the next contributor to diff against:
 
 | Case | Group | Label | r0 decision |
 |---|---|---|---|
@@ -73,10 +73,10 @@ Every case the proposal's prose singles out (`s05` abstains, `s06` passes at 4.2
 
 ## Observations that are not failures of the reproduction
 
-1. **The reason `s10` is rejected differs from the prose.** § Failure modes says the paste-then-post human *"is rejected because first-input-to-submit is short."* On the shipped fixture `first_input_to_submit_ms` is 1,600, which clears the 1,500 ms threshold; the rejection comes from `ack_to_submit_ms` = 200 being under 250 ms, because the harness tests the acknowledgement threshold first. The conclusion stands; the stated cause does not match the fixture. Either value could be adjusted so the case fails for the reason the text gives.
+1. **The reason `s10` is rejected differs from the prose.** § Failure modes says the paste-then-post human "is rejected because first-input-to-submit is short." On the shipped fixture `first_input_to_submit_ms` is 1,600, which clears the 1,500 ms threshold; the rejection comes from `ack_to_submit_ms` = 200 being under 250 ms, because `run.mjs` tests the acknowledgement threshold first. The conclusion stands; the stated cause does not match the fixture. Either value could be adjusted so the case fails for the reason the text gives.
 2. **"Free runs ... are the majority in the fixture" (§ Cost) is not what the fixture shows.** Free outcomes under the claim contract are abstentions and errors; the fixture has 2 abstentions of 16. If "free" was meant to include `unsupported` (which is a billable `criteria_unmet` under the product's standard terms), the count is 6 of 16. Neither is a majority. This affects the cost estimate, not the method.
 3. **Two recorded fields are unused.** `focus_ms` and `edit_sessions` are in every case and ignored by r0. The proposal says the second is ignored on purpose (open question 4); `focus_ms` is not mentioned anywhere in the proposal and should either be documented as an input or removed from the fixture, since § Inputs says the app sends four fields and the fixture carries five.
-4. **The harness decides with a fixed order of checks**, so a case under both thresholds is reported as one kind of rejection. A reproduction that wants per-threshold counts needs to change the harness, which a method may not do to its own tests (brief test rule 3). That work belongs in a critique with its own harness.
+4. **`run.mjs` decides with a fixed order of checks**, so a case under both thresholds is reported as one kind of rejection. A reproduction that wants per-threshold counts needs to change `run.mjs`, which a method may not do to its own tests (brief test rule 3). That work belongs in a critique with its own harness.
 
 ## What to test next
 
