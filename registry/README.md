@@ -26,3 +26,18 @@ Each entry ends with a `## Sources` list: numbered, each with the page title, wh
 | [`lobsters-invitation-tree`](./lobsters-invitation-tree.md) | `space` | Lobsters (administrator Peter Bhat Harkins) | registered |
 | [`mastodon-approval-registration`](./mastodon-approval-registration.md) | `space` | each Mastodon server's administrator; software by the Mastodon project | registered |
 | [`hacker-news-karma-gates`](./hacker-news-karma-gates.md) | `space` | Y Combinator | registered |
+| [`prsn-human-verification`](./prsn-human-verification.md) | `participation` | FRE Studios | registered |
+| [`pruf-net-device-bound-liveness`](./pruf-net-device-bound-liveness.md) | `space` | PRUF Systems Inc. | registered |
+| [`world-id-proof-of-human`](./world-id-proof-of-human.md) | `uniqueness` | World Foundation (issuer); Orb built by Tools for Humanity | registered |
+| [`brightid`](./brightid.md) | `uniqueness` | the BrightID project; volunteer-run nodes | registered |
+| [`web-bot-auth-httpsig`](./web-bot-auth-httpsig.md) | `other` | none; an IETF working-group draft, each agent operator publishes its own keys | registered |
+
+## Candidates without a readable source
+
+Named here so the gap is visible and the next reader does not repeat the fetch. Each becomes an entry the day a page of the operator's own that answers a plain request without running scripts or passing a bot check can be read; a report about the product in someone else's publication is not that page.
+
+| Candidate | Claim type it would take | What was tried, and the date |
+|---|---|---|
+| WHOOP Humans (WHOOP) | `space` | whoop.com pages and the Business Wire release both answered HTTP 403 to a plain request on 2026-12-24; the only readable text is a third-party report, which the rule above does not accept. |
+| MetaFilter (paid admission) | `space` | metafilter.com answered a script challenge (HTTP 403) on 2026-12-24. |
+| BeReal (presence-timed posting) | `space` | bereal.com answered a script challenge (HTTP 403) on 2026-12-24. |
