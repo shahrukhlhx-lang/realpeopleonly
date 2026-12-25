@@ -61,6 +61,10 @@ test('fails: the index misses an entry, lists one that is gone, or disagrees on 
   has(checkManifest(repo({ entries: { a: entry('participation'), b: entry('mood') } })), /claim type "mood" is not one/);
 });
 
+test('an index row for a registry kept in its own folder is not an entry', () => {
+  assert.deepEqual(checkManifest(repo({ index: line('a', 'participation') + line('b', 'declaration') + '| [`hypotheses/`](./hypotheses/README.md) | one statement | 11 rows | open |\n' })), []);
+});
+
 test('a source that cannot be read fails; it is never a silent pass, and --write refuses', () => {
   has(checkManifest(repo({ rule: '| Other | x |' })), /no `Claim type` rule row/);
   const root = repo({ brief: '# no table\n' });

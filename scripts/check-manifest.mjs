@@ -82,10 +82,10 @@ export function checkManifest(root = REPO_ROOT) {
     if (typeof p !== 'string' || path.posix.normalize(p).startsWith('..') || path.isAbsolute(p) || !fs.existsSync(path.join(root, p))) hits.push(`${MANIFEST} ${field} names ${JSON.stringify(p)}, which is not in this repository`);
   }
 
-  // The index table: | [`slug`](./slug.md) | `claim` | operator | status |
+  // The index table (rows that link into registry/<kind>/ are other registries, not entries): | [`slug`](./slug.md) | `claim` | operator | status |
   const rows = new Map();
   for (const line of read(root, INDEX).split('\n')) {
-    const r = line.match(/^\|\s*\[`([^`]+)`\]\(\.\/([^)]+)\.md\)\s*\|(.*)\|\s*$/);
+    const r = line.match(/^\|\s*\[`([^`\/]+)`\]\(\.\/([^)\/]+)\.md\)\s*\|(.*)\|\s*$/);
     if (!r) continue;
     const cells = r[3].split(/(?<!\\)\|/).map((c) => c.trim());
     if (r[1] !== r[2]) hits.push(`${INDEX} row "${r[1]}" links to ${r[2]}.md`);
