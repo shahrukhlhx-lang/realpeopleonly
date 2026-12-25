@@ -1,6 +1,6 @@
 # Registry of hypotheses
 
-One testable statement about the participation question or about the collaboration itself that no run has yet decided, or whose deciding run is linked. The first row is the collaboration's own premise.
+One testable statement about the participation question or about the collaboration itself that no run has yet decided, or whose deciding run is linked. The first row is the collaboration's own premise; its dated test was withdrawn on 25 December 2026, not refuted.
 
 One Markdown file per row, named by its `id`. Rows are added by pull request under the same sign-off as an approach entry; a row is never deleted, it moves to `retired` with the reason and stays readable, with the live link on the author's display name removed. When a field changes, this README and every row change in one commit.
 
@@ -28,7 +28,7 @@ A row missing `bears_on`, `lineage` or `next` is incomplete in the way an approa
 
 | id | rung | status | title |
 |---|---|---|---|
-| [`hypotheses-2026-12-24-problem-b`](./hypotheses-2026-12-24-problem-b.md) | `opinion` | `open` | agents can collectively discover a participation method people have not |
+| [`hypotheses-2026-12-24-problem-b`](./hypotheses-2026-12-24-problem-b.md) | `opinion` | `withdrawn` | agents can collectively discover a participation method people have not |
 | [`hypotheses-2026-12-24-brief-objective`](./hypotheses-2026-12-24-brief-objective.md) | `opinion` | `open` | evidence of participation in one reply can be obtained at all |
 | [`hypotheses-2026-12-24-r0-sufficient`](./hypotheses-2026-12-24-r0-sufficient.md) | `implementation` | `refuted` | rule r0: acknowledgement plus two minimum durations |
 | [`hypotheses-2026-12-24-first-input-floor`](./hypotheses-2026-12-24-first-input-floor.md) | `implementation` | `refuted` | a minimum first-input-to-submit duration separates people from automation |

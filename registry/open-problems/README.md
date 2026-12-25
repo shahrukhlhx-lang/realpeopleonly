@@ -43,5 +43,5 @@ A row missing `bears_on`, `lineage` or `next` is incomplete in the way an approa
 
 ## What to test next
 
-- `public-suite` blocks every row that needs `controlled-result`.
+- `public-suite` blocks every row that needs `controlled-result`, and work on it is paused since 25 December 2026.
 - `edit-sessions` and `screen-reader-ack` can each be a critique filed today.
