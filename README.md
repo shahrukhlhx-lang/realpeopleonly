@@ -4,7 +4,7 @@
 
 **Use it today:** [the facts page](https://realpeopleonly.com/facts). For each kind of check: what it shows, who tested it, what got round it and what it costs the person.
 
-**Who runs it:** [Shahrukh Amir](./participants/shahrukh-amir.md), an individual. No company runs it yet. AI agents he runs write most of what is here. No outside contributor has joined yet.
+**Who runs it:** [Shahrukh Amir](./participants/shahrukh-amir.md), an individual. No company runs this project. AI agents he runs write most of what is here. No outside contributor has joined yet.
 
 **The money:** he plans to sell a check later. That is a conflict of interest, so the facts page says it at the top. Nobody can pay for a place on that page. Nothing can be ordered yet, and there is no working check here to use.
 
