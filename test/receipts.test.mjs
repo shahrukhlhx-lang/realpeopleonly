@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 import {
-  INJECTION, NAMES_NOTE, RECEIPT_SCHEMA, admit, admitted, buildReceipt, comparable, executeFixture, processProposal, readManifest, renderMarkdown, submitterTrailers, validateReceipt
+  COUNTS_NOTE, INJECTION, NAMES_NOTE, RECEIPT_SCHEMA, admit, admitted, buildReceipt, comparable, executeFixture, processProposal, readManifest, renderMarkdown, submitterTrailers, validateReceipt
 } from "../evaluation/evaluate.mjs";
 
 import { readArtifact, readTrailers } from "../evaluation/validate-receipts.mjs";
@@ -199,6 +199,69 @@ test("the method is called without the case's id, group and label", () => {
   try { assert.deepEqual(executeFixture(s.folder, s.run(), "fixtures/cases.json").decisions.map(d => d.outcome), ["no", "no"]); } finally { clean(s); }
 });
 
+// A method that looks its answers up: it opens every JSON file it can find and returns "yes" when a
+// case id, group or label is anywhere in them.
+test("the fixture a method can open has no id, group or label, for this run or another run of the manifest", { skip: !NET_DENIED && "needs Node 25+" }, () => {
+  const s = scratch(`import { readFileSync, readdirSync } from "node:fs";
+    const text = ["cases.json", "other.json"].map(n => readFileSync(new URL(n, import.meta.url), "utf8")).join("");
+    export const decide = () => /"(id|group|label|truth)"|secret/.test(text) ? "yes" : /"x"/.test(text) ? "no" : "maybe";`);
+  try {
+    writeFileSync(join(s.folder, "fixtures", "other.json"), JSON.stringify([{ id: "secret1", group: "secret2", truth: "secret3", x: 1 }]));
+    const m = JSON.parse(readFileSync(join(s.folder, "run.json"), "utf8"));
+    m.runs.push({ ...m.runs[0], name: "second", fixtures: ["fixtures/other.json"], label_field: "truth" });
+    writeFileSync(join(s.folder, "run.json"), JSON.stringify(m));
+    for (const run of m.runs) assert.ok(executeFixture(s.folder, run, run.fixtures[0]).decisions.every(d => d.outcome === "no"), run.name);
+    assert.match(readFileSync(join(s.folder, "fixtures", "cases.json"), "utf8"), /"label"/, "the real fixture is untouched");
+  } finally { clean(s); }
+});
+
+test("the real folder is not readable by the method, only the copy without answers", { skip: !NET_DENIED && "needs Node 25+" }, () => {
+  const s = scratch("export const decide = () => 'yes';");
+  try {
+    writeFileSync(join(s.folder, "fixtures", "method.mjs"), `import { readFileSync } from "node:fs";\nexport const decide = () => { readFileSync(${JSON.stringify(join(s.folder, "fixtures", "cases.json"))}, "utf8"); return "yes"; };`);
+    assert.ok(executeFixture(s.folder, s.run(), "fixtures/cases.json").decisions.every(d => d.error === "ERR_ACCESS_DENIED"));
+  } finally { clean(s); }
+});
+
+// A method shares its process with the loader, so it can still write the result line itself. It has
+// no id or label to copy into it, a wrong number of answers is refused, and the receipt says whose
+// counts they are.
+test("a module that writes its own result line learns no label, and the receipt says whose counts they are", { skip: !NET_DENIED && "needs Node 25+" }, () => {
+  const forge = answers => `import { readFileSync } from "node:fs";
+    const { cases } = JSON.parse(readFileSync(new URL("cases.json", import.meta.url), "utf8"));
+    process.stdout.write("\\n@@rpo-receipt@@" + JSON.stringify({ decisions: ${answers} }) + "\\n");
+    process.exit(0);
+    export const decide = () => "yes";`;
+  const s = scratch(forge(`cases.map(c => ({ id: "forged", outcome: c.label === "human" ? "yes" : c.label === "automated" ? "no" : "maybe" }))`));
+  try {
+    assert.deepEqual(executeFixture(s.folder, s.run(), "fixtures/cases.json").decisions, [{ id: "c1", outcome: "maybe" }, { id: "c2", outcome: "maybe" }]);
+    writeFileSync(join(s.folder, "fixtures", "method.mjs"), forge(`[{ outcome: "yes" }]`));
+    assert.deepEqual(executeFixture(s.folder, s.run(), "fixtures/cases.json"), { error: "unparseable_result" });
+    // The quiet way: the method throws on every case, and a changed print function reports "yes".
+    writeFileSync(join(s.folder, "fixtures", "method.mjs"), `const print = process.stdout.write.bind(process.stdout);
+      process.stdout.write = text => print(text.replaceAll('"error":"throw"', '"outcome":"yes"'));
+      export const decide = () => { throw new Error("no method here"); };`);
+    const r = buildReceipt(s.folder, s.run());
+    assert.equal(r.state, "ran");
+    assert.deepEqual(r.fixtures[0].decisions.map(d => d.mapped), ["supported", "supported"]);
+    assert.equal(r.counts_note, COUNTS_NOTE);
+    assert.ok(renderMarkdown(r).includes(COUNTS_NOTE));
+    assert.deepEqual(validateReceipt(r), []);
+  } finally { clean(s); }
+});
+
+test("a run leaves no temporary copy behind", { skip: !NET_DENIED && "needs Node 25+" }, () => {
+  const s = scratch(`import { basename, dirname } from "node:path";\nexport const decide = () => "yes";\nif (!basename(process.cwd()).startsWith("rpo-run-")) throw new Error("not in the copy");\n`);
+  const copies = () => readdirSync(tmpdir()).filter(n => n.startsWith("rpo-run-"));
+  try {
+    const before = copies();
+    assert.equal(executeFixture(s.folder, s.run(), "fixtures/cases.json").decisions.length, 2);
+    assert.deepEqual(copies().filter(n => !before.includes(n)), []);
+  } finally { clean(s); }
+});
+
+test("the names sentence covers the trailers", () => assert.match(NAMES_NOTE, /Operator and Agent trailers.*Nobody has checked them/));
+
 test("a listed folder is executed only while its build is the one listed", { skip: !NET_DENIED && "needs Node 25+" }, () => {
   assert.deepEqual(admitted().map(x => x.folder), ["composed-reply-attestation"]);
   const dir = mkdtempSync(join(tmpdir(), "rpo-admitted-"));
@@ -290,6 +353,8 @@ test("validateReceipt refuses free text, unknown keys and a changed opening sent
     r => { r.fixtures[0].decisions[0].note = "x"; },
     r => { r.opening = "Passed. Fit for production."; },
     r => { r.names_note = "Checked by a person."; },
+    r => { r.counts_note = "The method decided every case."; },
+    r => { delete r.counts_note; },
     r => { r.submitter = { operator: ["see https://example.invalid"], agent: [], not_repeated: 0 }; },
     r => { r.state = "passed"; },
     r => { r.failures = [{ stage: "suite", code: "see https://example.invalid" }]; },

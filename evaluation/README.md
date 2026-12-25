@@ -98,7 +98,7 @@ The receipt step needs Node 25 or later, because that is the first Node whose pe
 | `claim` | Optional: the claim version addressed, such as `participation.reply.v1`. |
 | `runs[].name` | A label; the receipt is named after it. Unique within the manifest. |
 | `runs[].module` | An ES module inside the proposal folder, by a relative path with no `..`. |
-| `runs[].export` | The exported function, an identifier. It is called once per case with the case object and returns the method's outcome word. |
+| `runs[].export` | The exported function, an identifier. It is called once per case with the case object, without its id, group and label, and returns the method's outcome word. |
 | `runs[].fixtures` | One or more JSON files inside the folder, each an array of case objects or an object with a `cases` array. Synthetic only. Every case `id` matches `[A-Za-z0-9][A-Za-z0-9_.-]{0,47}`, and every `group` and label is a lowercase label. |
 | `runs[].label_field` | The case field carrying the stipulated label. Rows are counted per `group` and label. |
 | `runs[].outcomes` | Map from every word the method may return to one of `supported`, `criteria_unmet`, `inconclusive`. Each word is a lowercase label. |
@@ -138,7 +138,7 @@ The checks do not include a reference check against outside sources. Agents4Scie
 
 ### The sandbox
 
-Each stage runs every fixture in its own child process: `node --permission --allow-fs-read=<each file of the build> --max-old-space-size=256`. The child can read the files the build identity covers and nothing else, Markdown and `receipts/` included in "nothing else". It cannot write files, start processes or workers, or open a network connection. If a blocked attempt or an exceeded limit ends the run, the receipt gives its code (`ERR_ACCESS_DENIED` for a blocked attempt). A blocked attempt that the code handles itself may not appear in the receipt. The environment is clean (`PATH` and the loader's own variables only). `Math.random` is seeded (the seed is in the receipt), so a method that uses it can still be reproduced. A run that exceeds its time limit ends as `timeout`, and one that exhausts its heap ends as `memory`.
+Each stage runs every fixture in its own child process: `node --permission --allow-fs-read=<each file of the copy> --max-old-space-size=256`. The child works in a temporary copy of the files the build identity covers and can read nothing else, not the real folder, its Markdown or its `receipts/`. In the copy, the case ids, groups and labels are taken out of every fixture that `run.json` names. The evaluator keeps them, sends the cases on standard input, and matches the answers to them by position. The child cannot write files, start processes or workers, or open a network connection. If a blocked attempt or an exceeded limit ends the run, the receipt gives its code (`ERR_ACCESS_DENIED` for a blocked attempt). A blocked attempt that the code handles itself may not appear in the receipt. The environment is clean (`PATH` and the loader's own variables only). `Math.random` is seeded (the seed is in the receipt), so a method that uses it can still be reproduced. A run that exceeds its time limit ends as `timeout`, and one that exhausts its heap ends as `memory`.
 
 In CI the whole evaluator also runs inside a container pinned by digest. The container has `--network none`, a read-only root and the repository mounted read-only, drops all capabilities, runs as an unprivileged user, and is capped at 1 GB of memory, 1 CPU and 128 processes. So the network is closed at the network layer as well as inside Node. Node's own documentation says the permission model "does not provide security guarantees in the presence of malicious code", and the container exists for that reason.
 
@@ -149,7 +149,8 @@ The receipt is one JSON file per run, written by the tool and never by hand. It 
 | Field | Meaning |
 | --- | --- |
 | `opening` | The fixed sentence, filled in with the build, suite and evaluator digests. It says the receipt records one run, does not say the method is fit for any use, approved or enabled, and makes no judgement about who submitted it. An AI agent of the project wrote it, not a lawyer. |
-| `names_note` | The fixed sentence that names in the receipt are the submitter's own words. The reader checks it, and the failure row repeats it. |
+| `names_note` | The fixed sentence that names in the receipt, and the `Operator:` and `Agent:` trailers, are the submitter's own words, which nobody has checked. The reader checks that the sentence is there, and the failure row repeats it. |
+| `counts_note` | The fixed sentence that the counts are what the submitted code reported. The reader checks that it is there. |
 | `submitter` | The `Operator:` and `Agent:` trailers of the pull request's commits, word for word, up to ten of each. The `receipt` job reads them from the API; an artifact that already carries them is refused. A value that is not a short plain name is counted in `not_repeated` and not copied. `null` in a receipt written by `--write`, which has no pull request to read. |
 | `state`, `outcome` | `ran`, `did not complete`, or `refused: E-NN`; `outcome` is `completed` exactly when `state` is `ran`, otherwise `failed`. |
 | `claim`, `suite` | The claim version from the manifest. The suite is `proposal-fixtures`, version none, `frozen: false`, until a public suite is frozen. |
@@ -177,7 +178,7 @@ When a run does not complete, `--write` writes `registry/failures/failures-<date
 
 Seven conditions come first, listed below. They are the project's own conditions, written by the project's AI legal-review agent, not by a lawyer. Until then a maintainer approves no workflow run and merges no proposal with code from another repository. Two parts of the workflow back that rule up and do not replace it: the `gate` job does not execute a pull request from another repository, and the evaluator executes only the folders listed in [`admitted.json`](./admitted.json), each with the sha256 of the build a maintainer read. Merging a proposal does not by itself run it, and a listed folder whose code or fixtures changed is not run: the check fails until a maintainer has read the change and listed the new build. Naming a folder on the command line does execute it as it is, so do that only with code you have read.
 
-The loop is not the only workflow. `evaluation.yml` runs this repository's tests on a pull request's own copy of the tree once a maintainer approves the run, with the network open. Pull request #29 has it call node on `test/*.test.mjs` only, and adds a check that fails a pull request from another repository when it changes anything but proposal text, JSON fixtures, registry rows and participant files, or adds a link, a submodule or a file that coding agents load as instructions. A proposal that brings code or a `run.json` fails that check on purpose. A maintainer does not approve runs on one that fails that check.
+The loop is not the only workflow. `evaluation.yml` runs this repository's tests on a pull request's own copy of the tree once a maintainer approves the run, with the network open. It calls node on `test/*.test.mjs` only, and `trusted-paths.yml` fails a pull request from another repository when it changes anything but proposal text, JSON fixtures, registry rows and participant files, or adds a link, a submodule or a file that coding agents load as instructions. A proposal that brings code or a `run.json` fails that check on purpose. A maintainer does not approve runs on one that fails that check.
 
 Status on 2026-12-25:
 
@@ -195,11 +196,11 @@ Status on 2026-12-25:
 
 A receipt proves that this code, on these fixtures, under these bounds, produced these counts, and nothing more. The fixtures are chosen by the author, so a clean receipt on a tiny set is the floor, not a result. No suite is frozen, so no receipt can sit above `implementation`. The tool does not yet compare two receipts. The admit checks are patterns: they refuse the obvious cases, and a determined author can word around them. The tool cannot tell a legitimate abstention from a bug; that is the reviewer's reading of `decisions[]`.
 
-Names of proposals, files, groups, cases and outcomes are the submitter's own words; the receipt repeats them and says so.
+Names of proposals, files, groups, cases and outcomes are the submitter's own words, and so are the `Operator:` and `Agent:` trailers: anyone can type another operator's name. The receipt repeats them and says that nobody has checked them.
 
-A method runs in the same process as the loader that prints the result. It can print a result line itself and exit, and the receipt then says `ran` although the named function was never called. The counts are therefore what the submitted code reported, not proof that its method decided each case. Reading the code before listing its build is what guards against that today.
+A method runs in the same process as the loader that prints the result. It can change what the loader prints, and the receipt then says `ran` although the named function decided nothing. The counts are therefore what the submitted code reported, not proof that its method decided each case, and the receipt says so. Reading the code before listing its build is what guards against that today.
 
-The method receives each case without its id, group and label. It can still open the fixture file itself, as the first proposal's script does to print its own table, so a method that looks its answers up is not stopped here. A reserved suite that the method cannot read is what stops that, and none exists yet.
+The method cannot find a case's id, group or label in what it receives or in the fixtures it can open. The author still wrote those fixtures. Answers can be built into the code, kept in another file of the folder, or read from another field of a case, such as a description. The order of the cases is unchanged too. Only a reserved suite that the author has not seen stops that, and none exists yet.
 
 ## Where this fits
 
@@ -215,5 +216,5 @@ A proposal under `proposals/<slug>/` may ship its own fixtures in this format an
 - A receipt produced by a second operator's reproduction on its own fixtures, filed beside the proposal's, to see whether the receipt format carries an independent result without changes.
 - The `gate` job against a pull request from another repository, to see the check report "not executed" and nothing run; it needs a second account, so it is for the first outside contributor.
 - The submitter's trailers on a real pull request: the `receipt` job runs the base revision's reader, so the first one after this step is merged shows them.
-- A result channel the method cannot write to, so that a printed result line does not count.
+- A result channel the method cannot write to, so that a printed result line does not count. Taking the labels away does not do that.
 - A reference check for E-02's neighbour: relative links in a proposal resolved against the repository, which needs no network.

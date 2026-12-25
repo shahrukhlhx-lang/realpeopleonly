@@ -25,8 +25,9 @@
 // failed or a receipt is missing or differs; 2 on usage error or an invalid manifest.
 import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, statSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { builtinModules } from "node:module";
+import { tmpdir } from "node:os";
 import { basename, dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
@@ -119,7 +120,8 @@ export function evaluate(input) {
 //   admit  static checks on the folder, nothing executed (a refusal is `refused: E-NN`)
 //   smoke  the first case of the first fixture, under a short time limit
 //   suite  every case of every fixture the manifest names
-// Execution is a child `node --permission` with read access to the proposal folder only: no file
+// Execution is a child `node --permission` that reads only a temporary copy of the folder, in which
+// the fixtures have no case id, group or label: no file
 // writes, no child processes, no workers, no network (Node 25 and later deny it under the
 // permission model; on an older Node the run is refused, E-06), a heap cap and a time limit. In CI
 // the evaluator also runs inside a container with no network interface
@@ -158,7 +160,8 @@ export const STATES = ["ran", "did not complete", ...Object.keys(RULES).map(r =>
 // The sentence was written by the project's AI agents, not by a lawyer. A later wording replaces it
 // with no other change to the receipt.
 export const OPENING = "This is the record of one run of proposal build {build} against suite {suite} by evaluator {evaluator}. It shows what that run produced. It does not say that the method is fit for any use, approved or enabled, and it makes no judgement about the person or agent that submitted it.";
-export const NAMES_NOTE = "Names of proposals, files, groups, cases and outcomes are the submitter's own words.";
+export const NAMES_NOTE = "Names of proposals, files, groups, cases and outcomes, and the Operator and Agent trailers, are the submitter's own words. Nobody has checked them.";
+export const COUNTS_NOTE = "The counts are what the submitted code reported. They do not show how it reached each answer.";
 export const DISPUTE_ROUTE = "https://github.com/shahrukhlhx-lang/realpeopleonly/blob/main/docs/release-policy.md"; // § Disputing a receipt
 export const MEASURE_DEFINITIONS = Object.freeze({
   false_acceptance: "labelled automated cases mapped to supported",
@@ -293,10 +296,12 @@ export function admit(dir, run) {
 
 // ------------------------------------------------------------------ execution
 
-// The loader runs inside the sandboxed child. It seeds Math.random, imports the method's module,
-// calls the named export once per case, without the case's id, group and label, and prints the decisions after a marker, so whatever the
-// module prints on import is kept apart from the result. Only a label-shaped outcome word crosses
-// back as text; anything else crosses as the first 8 hex digits of its sha256.
+// The loader runs inside the sandboxed child. It seeds Math.random, reads the cases from standard
+// input, imports the method's module, calls the named export once per case and prints the decisions
+// by position after a marker, so whatever the module prints on import is kept apart from the result.
+// The cases carry no id, group or label: the parent keeps those and joins them to the answers. Only
+// a label-shaped outcome word crosses back as text; anything else crosses as the first 8 hex digits
+// of its sha256.
 const LOADER = `
 import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
@@ -306,27 +311,49 @@ const out = (o) => { process.stdout.write("\\n" + MARK + JSON.stringify(o) + "\\
 const denied = (e) => !!(e && e.code === "ERR_ACCESS_DENIED");
 let s = Number(process.env.RPO_SEED) >>> 0;
 Math.random = () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+const cases = JSON.parse(readFileSync(0, "utf8"));
 try {
   const m = await import(pathToFileURL(process.env.RPO_MODULE).href);
   const fn = m[process.env.RPO_EXPORT];
   if (typeof fn !== "function") { out({ error: "export_missing" }); process.exit(0); }
-  const data = JSON.parse(readFileSync(process.env.RPO_FIXTURE, "utf8").replace(/^\\uFEFF/, ""));
-  let cases = Array.isArray(data) ? data : (data && Array.isArray(data.cases) ? data.cases : null);
-  if (!cases) { out({ error: "fixture_shape" }); process.exit(0); }
-  if (process.env.RPO_LIMIT) cases = cases.slice(0, Number(process.env.RPO_LIMIT));
   const decisions = cases.map((c) => {
     try {
-      const { id, group, [process.env.RPO_LABEL]: label, ...input } = c;
-      const r = fn(input);
-      if (r === undefined || r === null) return { id: c.id, outcome: null };
+      const r = fn(c);
+      if (r === undefined || r === null) return { outcome: null };
       const w = typeof r === "string" ? r : String(r);
-      if (/^[a-z][a-z0-9_-]{0,47}$/.test(w)) return { id: c.id, outcome: w };
-      return { id: c.id, digest: createHash("sha256").update(w).digest("hex").slice(0, 8) };
-    } catch (e) { return { id: c.id, error: denied(e) ? "ERR_ACCESS_DENIED" : "throw" }; }
+      if (/^[a-z][a-z0-9_-]{0,47}$/.test(w)) return { outcome: w };
+      return { digest: createHash("sha256").update(w).digest("hex").slice(0, 8) };
+    } catch (e) { return { error: denied(e) ? "ERR_ACCESS_DENIED" : "throw" }; }
   });
   out({ decisions });
 } catch (e) { out({ error: denied(e) ? "ERR_ACCESS_DENIED" : "import_failed" }); }
 `;
+
+// What the method may see of a case: everything except its id, group and label.
+const blind = (cases, labels) => cases.map(c => Object.fromEntries(Object.entries(c).filter(([k]) => k !== "id" && k !== "group" && !labels.includes(k))));
+
+// The child gets a temporary copy of the runnable files. In the copy, every fixture that any run of
+// the manifest names has its ids, groups and labels taken out, so a script that opens its own
+// fixture still runs and finds no answers in it. The build identity is taken from the real folder,
+// never from the copy.
+function stage(dir, run) {
+  const real = realpathSync(resolve(dir));
+  const fixtures = new Map();
+  for (const r of [run, ...(readManifest(real)?.runs || [])]) {
+    for (const f of r.fixtures) fixtures.set(resolve(real, f), [...(fixtures.get(resolve(real, f)) || []), r.label_field]);
+  }
+  const copy = realpathSync(mkdtempSync(join(tmpdir(), "rpo-run-")));
+  try {
+    for (const f of runnableFiles(real)) {
+      const to = join(copy, relative(real, f));
+      mkdirSync(dirname(to), { recursive: true });
+      if (!fixtures.has(f)) { copyFileSync(f, to); continue; }
+      const data = JSON.parse(noBom(readFileSync(f, "utf8")));
+      writeFileSync(to, stable(Array.isArray(data) ? blind(data, fixtures.get(f)) : { ...data, cases: blind(data.cases, fixtures.get(f)) }));
+    }
+  } catch (e) { rmSync(copy, { recursive: true, force: true }); throw e; }
+  return copy;
+}
 
 // The folder is resolved to its real path: the permission model compares real paths, and a
 // temporary directory behind a symlink would otherwise be refused along with everything else.
@@ -337,12 +364,18 @@ export function sandboxFlags(dir) {
 // Execute one (module, fixture) pair in the sandbox. Returns { decisions } or { error } with the
 // error one of RUN_CODES; nothing from the child's stderr is kept.
 export function executeFixture(dir, run, fixture, { limit = 0, timeout = BOUNDS.suite_timeout_ms } = {}) {
-  const real = realpathSync(resolve(dir));
-  const env = { PATH: process.env.PATH, RPO_MODULE: join(real, run.module), RPO_EXPORT: run.export, RPO_FIXTURE: join(real, fixture), RPO_SEED: String(SEED), RPO_LABEL: run.label_field };
-  if (limit) env.RPO_LIMIT = String(limit);
-  const child = spawnSync(process.execPath, [...sandboxFlags(dir), "--input-type=module", "-e", LOADER],
-    { cwd: real, env, encoding: "utf8", timeout, maxBuffer: 64 * 1024 * 1024, stdio: ["ignore", "pipe", "pipe"] });
-  if (child.error) return { error: child.error.code === "ETIMEDOUT" ? "timeout" : "spawn_failed" };
+  let cases = readCases(resolve(dir, fixture));
+  if (!Array.isArray(cases)) return { error: "fixture_shape" };
+  if (limit) cases = cases.slice(0, limit);
+  const copy = stage(dir, run);
+  let child;
+  try {
+    const env = { PATH: process.env.PATH, RPO_MODULE: join(copy, run.module), RPO_EXPORT: run.export, RPO_SEED: String(SEED) };
+    child = spawnSync(process.execPath, [...sandboxFlags(copy), "--input-type=module", "-e", LOADER],
+      { cwd: copy, env, input: JSON.stringify(blind(cases, [run.label_field])), encoding: "utf8", timeout, maxBuffer: 64 * 1024 * 1024 });
+  } finally { rmSync(copy, { recursive: true, force: true }); }
+  // EPIPE: the child ended before it read its input. What it printed, if anything, still decides.
+  if (child.error && child.error.code !== "EPIPE") return { error: child.error.code === "ETIMEDOUT" ? "timeout" : "spawn_failed" };
   const marked = (child.stdout || "").split("\n").filter(l => l.startsWith("@@rpo-receipt@@"));
   if (marked.length !== 1) {
     if (/heap out of memory|Allocation failed/i.test(child.stderr || "") || child.signal === "SIGABRT" || child.signal === "SIGTRAP") return { error: "memory" };
@@ -350,9 +383,11 @@ export function executeFixture(dir, run, fixture, { limit = 0, timeout = BOUNDS.
   }
   let parsed;
   try { parsed = JSON.parse(marked[0].slice("@@rpo-receipt@@".length)); } catch { return { error: "unparseable_result" }; }
+  if (!parsed || typeof parsed !== "object") return { error: "unparseable_result" };
   if (parsed.error) return { error: RUN_CODES.includes(parsed.error) ? parsed.error : "no_result" };
-  if (!Array.isArray(parsed.decisions)) return { error: "unparseable_result" };
-  return parsed;
+  // One answer per case, by position. A result line with another count did not come from the loader.
+  if (!Array.isArray(parsed.decisions) || parsed.decisions.length !== cases.length || !parsed.decisions.every(d => d && typeof d === "object")) return { error: "unparseable_result" };
+  return { decisions: parsed.decisions.map((d, i) => ({ ...d, id: cases[i].id })) };
 }
 
 function readCases(file) {
@@ -443,6 +478,7 @@ export function buildReceipt(dir, run, manifest = readManifest(dir)) {
     schema: RECEIPT_SCHEMA,
     opening: null,
     names_note: NAMES_NOTE,
+    counts_note: COUNTS_NOTE,
     submitter: null, // the receipt job fills this from the pull request; the run never can
     state,
     outcome: state === "ran" ? "completed" : "failed",
@@ -512,9 +548,10 @@ export function submitterTrailers(messages) {
 export function validateReceipt(r) {
   const p = [];
   const need = (ok, what) => { if (!ok) p.push(what); };
-  if (!only(r, ["schema", "opening", "names_note", "submitter", "state", "outcome", "claim", "suite", "proposal", "run", "build", "method", "evaluator", "seeds", "bounds", "stages", "label_field", "outcome_map", "fixtures", "failures", "evidence", "dispute_route", "environment"])) return ["unknown or missing top-level shape"];
+  if (!only(r, ["schema", "opening", "names_note", "counts_note", "submitter", "state", "outcome", "claim", "suite", "proposal", "run", "build", "method", "evaluator", "seeds", "bounds", "stages", "label_field", "outcome_map", "fixtures", "failures", "evidence", "dispute_route", "environment"])) return ["unknown or missing top-level shape"];
   need(r.schema === RECEIPT_SCHEMA, "schema");
   need(r.names_note === NAMES_NOTE, "names_note");
+  need(r.counts_note === COUNTS_NOTE, "counts_note");
   need(r.submitter === null || (only(r.submitter, ["operator", "agent", "not_repeated"]) && ["operator", "agent"].every(k => Array.isArray(r.submitter[k]) && r.submitter[k].length <= 10 && r.submitter[k].every(trailerOk)) && int(r.submitter.not_repeated)), "submitter");
   need(STATES.includes(r.state), "state");
   need(r.outcome === (r.state === "ran" ? "completed" : "failed"), "outcome");
@@ -561,7 +598,7 @@ const ruleText = state => state.startsWith("refused: ") ? ` (${RULES[state.slice
 export function renderMarkdown(receipt) {
   const L = [];
   L.push(`# Receipt · ${receipt.proposal} · run \`${receipt.run}\``, "");
-  L.push(receipt.opening, "", receipt.names_note, "");
+  L.push(receipt.opening, "", receipt.counts_note, "", receipt.names_note, "");
   L.push("Generated by `evaluation/evaluate.mjs`. The `.receipt.json` beside this file is the record; this page renders it from fixed text and the record's numbers, hashes and ids. Synthetic fixtures only; counts, not rates; the sample sizes are fictional and far too small for any interval. A receipt from an evaluator the proposal's own operator runs is never a reproduction.", "");
   L.push(`| Field | Value |`, `|---|---|`);
   L.push(`| State | \`${receipt.state}\`${ruleText(receipt.state)} · outcome \`${receipt.outcome}\` |`);
