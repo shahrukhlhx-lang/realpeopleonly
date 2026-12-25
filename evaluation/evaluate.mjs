@@ -616,6 +616,20 @@ export function renderFailureRow(receipt, receiptRel, date) {
   return { id: rid, text: [`# Failures · ${receipt.proposal} run \`${receipt.run}\` did not complete`, "", "| Field | Value |", "|---|---|", ...rows.map(([k, v]) => `| ${k} | ${cell(v)} |`)].join("\n") + "\n" };
 }
 
+// The new row is listed in the registry's index, after the last row there, when the index exists.
+export function listFailureRow(row, receipt, failuresDir) {
+  const index = join(failuresDir, "README.md");
+  if (!existsSync(index)) return;
+  const lines = readFileSync(index, "utf8").split("\n");
+  if (lines.some(l => l.includes(`(./${row.id}.md)`))) return;
+  const last = lines.findLastIndex(l => l.startsWith("| [`failures-"));
+  if (last < 0) return;
+  lines.splice(last + 1, 0, `| [\`${row.id}\`](./${row.id}.md) | \`${receipt.evidence.rung}\` | \`recorded\` | ${receipt.proposal} run ${receipt.run} did not complete |`);
+  writeFileSync(index, lines.join("\n"));
+}
+
+// Check mode asks whether the record is true, not whether the candidate did well: a failed run
+// with its receipt and its failure row in place is a complete record and passes (REG-10).
 // Mode: "dry" | "write" | "check" | "json". Returns { receipts, problems } for one proposal folder.
 export function processProposal(dir, mode = "dry", { failuresDir = FAILURES_DIR, date = new Date().toISOString().slice(0, 10) } = {}) {
   const manifest = readManifest(dir);
@@ -628,7 +642,7 @@ export function processProposal(dir, mode = "dry", { failuresDir = FAILURES_DIR,
     out.receipts.push(item);
     const shape = validateReceipt(receipt);
     if (shape.length) out.problems.push(`${rel(dir)} run "${run.name}": the receipt fails its own schema: ${shape.join(", ")}`);
-    if (receipt.outcome === "failed") out.problems.push(`${rel(dir)} run "${run.name}": state ${receipt.state} (${receipt.failures.map(f => f.code).join(", ")})`);
+    if (receipt.outcome === "failed" && mode !== "check") out.problems.push(`${rel(dir)} run "${run.name}": state ${receipt.state} (${receipt.failures.map(f => f.code).join(", ")})`);
     if (mode === "write") {
       mkdirSync(dirname(paths.json), { recursive: true });
       writeFileSync(paths.json, stable(receipt));
@@ -638,6 +652,7 @@ export function processProposal(dir, mode = "dry", { failuresDir = FAILURES_DIR,
         const row = renderFailureRow(receipt, rel(paths.json), date);
         mkdirSync(failuresDir, { recursive: true });
         writeFileSync(join(failuresDir, `${row.id}.md`), row.text);
+        listFailureRow(row, receipt, failuresDir);
         item.failure_row = rel(join(failuresDir, `${row.id}.md`));
       }
     }

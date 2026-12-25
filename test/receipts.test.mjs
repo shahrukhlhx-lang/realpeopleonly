@@ -174,9 +174,23 @@ test("REG-10: a failed run writes its failure row, and check mode refuses a fail
     assert.match(row, /\| reason \| `rights`: rule E-03/);
     processProposal(s.folder, "write", { failuresDir: s.failures, date: "2026-12-25" });
     assert.equal(readdirSync(s.failures).length, 1, "a second write of the same build does not duplicate the row");
-    assert.ok(!processProposal(s.folder, "check", { failuresDir: s.failures }).problems.some(p => /REG-10/.test(p)));
+    assert.deepEqual(processProposal(s.folder, "check", { failuresDir: s.failures }).problems, [], "a failed run with its receipt and its row is a complete record");
     rmSync(s.failures, { recursive: true });
     assert.ok(processProposal(s.folder, "check", { failuresDir: s.failures }).problems.some(p => /^REG-10/.test(p)));
+  } finally { clean(s); }
+});
+
+test("REG-10: the failure row is listed once in the registry index when there is one", () => {
+  const s = scratch(`import x from "left-pad";\nexport const decide = () => "yes";\n`);
+  try {
+    mkdirSync(s.failures);
+    const index = join(s.failures, "README.md");
+    writeFileSync(index, "| id | rung | status | title |\n|---|---|---|---|\n| [`failures-x`](./failures-x.md) | a | b | c |\n\n## What to test next\n");
+    for (let i = 0; i < 2; i++) processProposal(s.folder, "write", { failuresDir: s.failures, date: "2026-12-25" });
+    const lines = readFileSync(index, "utf8").split("\n");
+    assert.equal(lines.filter(l => l.includes("scratch-proposal")).length, 1);
+    assert.match(lines[3], /^\| \[`failures-2026-12-25-scratch-proposal-m-/);
+    assert.equal(lines[4], "");
   } finally { clean(s); }
 });
 

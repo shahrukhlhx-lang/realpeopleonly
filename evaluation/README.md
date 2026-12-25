@@ -154,7 +154,7 @@ The `.receipt.md` beside the JSON is rendered from it, and `--check` fails if it
 
 ### Failure rows (REG-10)
 
-When a run does not complete, `--write` writes `registry/failures/failures-<date>-<proposal>-<run>-<build8>.md` in the failures schema. Every value comes from the receipt or from a fixed sentence: `reason` is `constraint_breached` for a bound or a refusal, `rights` for E-03 and `unknown` otherwise, followed by the rule or the code. A second write of the same build does not add a second row. Under `--check`, a committed receipt with `outcome: failed` that no failure row names is reported as a REG-10 problem, and automatic promotion pauses until the row exists.
+When a run does not complete, `--write` writes `registry/failures/failures-<date>-<proposal>-<run>-<build8>.md` in the failures schema. Every value comes from the receipt or from a fixed sentence: `reason` is `constraint_breached` for a bound or a refusal, `rights` for E-03 and `unknown` otherwise, followed by the rule or the code. A second write of the same build does not add a second row. Under `--check`, a committed receipt with `outcome: failed` that no failure row names is reported as a REG-10 problem, and automatic promotion pauses until the row exists. The row is also listed in `registry/failures/README.md`. `--check` then passes: it asks whether the record is true, not whether the candidate did well.
 
 ### What CI does
 

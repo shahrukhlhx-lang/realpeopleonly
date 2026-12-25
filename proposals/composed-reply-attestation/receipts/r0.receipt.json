@@ -1,6 +1,6 @@
 {
   "schema": "rpo.receipt/2",
-  "opening": "This is the record of one run of proposal build b18d7b19fb9f against suite proposal-fixtures (not frozen) by evaluator 7b5203cbc468; it states what that run produced and nothing about fitness, enablement, or the person who submitted it.",
+  "opening": "This is the record of one run of proposal build b18d7b19fb9f against suite proposal-fixtures (not frozen) by evaluator 410d85c6cddd; it states what that run produced and nothing about fitness, enablement, or the person who submitted it.",
   "state": "ran",
   "outcome": "completed",
   "claim": "participation.reply.v1",
@@ -23,7 +23,7 @@
   },
   "evaluator": {
     "path": "evaluation/evaluate.mjs",
-    "sha256": "7b5203cbc46886370a945b6b4f85c00233947d1a5c7d93c5b8ae7d7f2d5aa07d"
+    "sha256": "410d85c6cdddcbebaea220d32fc6528af52caba926004262eb437b2149e3976d"
   },
   "seeds": [
     20261224
@@ -432,8 +432,8 @@
     "node": "v26.3.0",
     "platform": "darwin",
     "network_namespace": false,
-    "repository_commit": "560d67b4b52f5f05e3e5260ac6f2f0a2b81e0457",
+    "repository_commit": "1397e68f1bfa14be6285e5742ede7fc8d81d8d0d",
     "ci": false,
-    "generated_at": "2026-12-25T03:42:52.041Z"
+    "generated_at": "2026-12-25T03:46:03.122Z"
   }
 }
