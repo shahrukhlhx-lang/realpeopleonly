@@ -20,7 +20,7 @@
 
 ## Claim
 
-Name the one question this answers and say precisely what a good result would mean. Then list what it does not mean. A result for one question says nothing about the other two.
+Name the one question this answers and say precisely what a good result would mean. Then list what it does not mean. A good result for one question says nothing about the other two.
 
 - `one-each` is about counting one person once. It does not need the person's name, and a result must not be presented as proof of who somebody is.
 - For `participation.reply.v1`, state the meaning for one reply, in one app, under one displayed rule. Identity, uniqueness, age, authorship, honesty and future behaviour are outside that claim.
