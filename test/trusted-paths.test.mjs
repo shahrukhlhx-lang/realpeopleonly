@@ -163,6 +163,16 @@ test("no workflow uses a package manager, a local action or a bare node --test",
   }
 });
 
+test("every action is pinned to a commit, and no checkout keeps its credentials", () => {
+  for (const file of readdirSync(workflows)) {
+    const steps = commands(file).split(/^\s*- /m).filter(step => /\buses:/.test(step));
+    for (const step of steps) {
+      assert.match(step, /\buses:\s*[\w./-]+@[0-9a-f]{40}(\s|$)/, `${file}: ${step.split("\n")[0]}`);
+      if (/actions\/checkout@/.test(step)) assert.match(step, /persist-credentials:\s*false/, `${file}: checkout keeps its credentials`);
+    }
+  }
+});
+
 test("every file a workflow runs is one that another repository may not change", { skip }, () => {
   const run = new Set();
   for (const file of readdirSync(workflows)) {
