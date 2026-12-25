@@ -43,13 +43,14 @@ ${body}`;
 }
 
 // A temp repo root with proposals/x/ (and optional siblings, runner, fixtures, a second folder, a decision log).
-function repo({ proposal = doc(), siblings = {}, runner = true, fixtures = true, otherFolder = false, log = null } = {}) {
+function repo({ proposal = doc(), siblings = {}, runner = true, fixtures = true, frozen = true, otherFolder = false, log = null } = {}) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'rpo-evidence-'));
   const slug = path.join(root, 'proposals', 'x');
   fs.mkdirSync(path.join(slug, 'fixtures'), { recursive: true });
   fs.writeFileSync(path.join(slug, 'PROPOSAL.md'), proposal);
   if (runner) fs.writeFileSync(path.join(slug, 'fixtures', 'run.mjs'), RUNNER);
   if (fixtures) fs.writeFileSync(path.join(slug, 'fixtures', 'cases.json'), CASES);
+  if (frozen !== null) { fs.mkdirSync(path.join(slug, 'receipts')); fs.writeFileSync(path.join(slug, 'receipts', 'r0.receipt.json'), JSON.stringify({ suite: frozen ? { id: 'public', version: '1.0', frozen: true } : { id: 'proposal-fixtures', version: null, frozen: false } })); }
   for (const [name, text] of Object.entries(siblings)) fs.writeFileSync(path.join(slug, name), text);
   if (otherFolder) { fs.mkdirSync(path.join(root, 'proposals', 'y')); fs.writeFileSync(path.join(root, 'proposals', 'y', 'PROPOSAL.md'), doc({ title: 'Proposal · y', level: 'opinion' }).replace('`x`', '`y`')); }
   if (log != null) { fs.mkdirSync(path.join(root, 'brief')); fs.writeFileSync(path.join(root, 'brief', 'decision-log.md'), '# Decision log\n\n| Date | Decision | Reason | Decided by |\n|---|---|---|---|\n' + log); }
@@ -106,13 +107,23 @@ test('REG-07 rejected: controlled-result without fixtures, and without a receipt
   assert.ok(rules(wrongSection).some((r) => /no receipt/.test(r)), 'a table under § Test plan is a plan, not a receipt');
 });
 
+test('REG-07 rejected: controlled-result and independent-reproduction on a folder\'s own fixtures (brief 0.5)', () => {
+  const own = /no receipts\/\*\.receipt\.json from a run against a named, frozen version of the public suite/;
+  for (const frozen of [false, null]) {
+    assert.ok(rules(hits({ proposal: doc({ level: 'controlled-result', body: RECEIPT }), frozen })).some((r) => own.test(r)));
+    const rep = doc({ title: 'Reproduction', type: 'replication', level: 'independent-reproduction', parent: '`proposals/x`', operator: 'Grace Other', body: RECEIPT });
+    assert.ok(rules(hits({ siblings: { 'REPRODUCTION-g.md': rep }, frozen })).some((r) => own.test(r)), 'another operator does not make it a controlled result');
+  }
+  assert.deepEqual(hits({ proposal: doc({ level: 'implementation', body: RECEIPT }), frozen: false }), []);
+});
+
 test('REG-07 rejected: independent-reproduction whose Operator is the parent proposal\'s Operator', () => {
   const rep = doc({ title: 'Reproduction', type: 'replication', level: 'independent-reproduction', parent: '`proposals/x`', operator: 'Ada Example (operator 1, the repository owner, named)', body: RECEIPT });
   const h = hits({ siblings: { 'REPRODUCTION-same.md': rep } });
   const hit = h.find((x) => /is the parent proposal's Operator/.test(x.message));
   assert.ok(hit, JSON.stringify(h));
   assert.match(hit.message, /"ada example"/);
-  assert.match(hit.message, /Declare controlled-result/);
+  assert.match(hit.message, /Declare a lower rung/);
   assert.equal(normaliseOperator('**Shahrukh Amir** (operator 1, named)'), 'shahrukh amir');
 });
 

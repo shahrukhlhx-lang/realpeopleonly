@@ -12,7 +12,10 @@
 //   The check refuses a rung the folder cannot support, and says what is missing:
 //     argument-with-assumptions  a § Assumptions section with at least one listed assumption
 //     implementation             an executable file in the folder (fixtures/run.mjs, a .js/.py/.sh runner)
-//     controlled-result          fixtures/*.json AND a receipt: a table under § Results, § Result or § Receipt
+//     controlled-result          fixtures/*.json, a receipt table under § Results, § Result or § Receipt, AND a
+//                                receipts/*.receipt.json whose suite is frozen and versioned (brief 0.5, release
+//                                policy 1.5): a run on fixtures the proposal, critique or reproduction brought
+//                                along is implementation, whoever ran it
 //     independent-reproduction   everything controlled-result needs, in a reproduction, whose Operator row
 //                                differs from the parent PROPOSAL.md's Operator and whose Declared
 //                                affiliations row does not say "not independent"
@@ -38,8 +41,8 @@
 //   REG-07  `rung` names a rung of the ladder, never real-world, and never above what the row cites:
 //           argument-with-assumptions and proof need an `assumptions` field or § Assumptions list;
 //           implementation needs a cited proposal folder holding an executable; controlled-result needs
-//           a cited receipt (a file under proposals/<slug>/receipts/, or a cited folder with fixtures and
-//           a receipt table); independent-reproduction needs a cited REPRODUCTION-*.md that itself passes
+//           a cited receipt from a run against a named, frozen suite (any other receipt, and a cited
+//           document with a receipt table, lends implementation); independent-reproduction needs a cited REPRODUCTION-*.md that itself passes
 //           at that rung. A cited registry row lends its own declared rung (it is checked on its own).
 //   REG-08  the common fields id, date, author, rung, bears_on, lineage, status, next are present and
 //           not empty (`next` is never `none`); id is <kind>-<yyyy-mm-dd>-<slug> and the file is <id>.md;
@@ -50,7 +53,9 @@
 //   REG-09  a hypothesis at `supported` or `refuted` cites a receipt, a failure row or a reproduction,
 //           never prose alone; `under_test` cites a proposal; a contradiction `resolved` and an open
 //           problem `answered` cite what settled it; a failure `salvaged` is cited by a later row or
-//           proposal; `superseded` cites the run that reversed it.
+//           proposal; `superseded` cites the receipt of a run
+//           against a frozen suite: a fixed set of cases a successor has already seen does not reverse a
+//           failure, because moving one constant past those cases would.
 //
 //   node scripts/check-evidence.mjs                  every proposals/*/ folder, the four registries and the decision log
 //   node scripts/check-evidence.mjs proposals/<slug> one folder (the decision log is not read)
@@ -125,11 +130,20 @@ function listFiles(dir) {
   return out;
 }
 
+// True for a receipt file (evaluation/evaluate.mjs) that records a run against a named, frozen, versioned suite.
+// The field is what the receipt says; that it says so truthfully is the receipt workflow's check, not this one.
+export function isFrozenReceipt(file) {
+  if (!file.endsWith('.receipt.json')) return false;
+  let r; try { r = JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return false; }
+  return r?.suite?.frozen === true && [r.suite.id, r.suite.version].every((v) => typeof v === 'string' && v.trim() !== '');
+}
+
 export function folderSupports(dir) {
   const files = listFiles(dir);
   const fixtures = files.filter((f) => path.basename(path.dirname(f)) === 'fixtures' && f.endsWith('.json'));
   const executables = files.filter((f) => EXECUTABLE.test(f));
-  return { fixtures, executables };
+  const frozen = listFiles(path.join(dir, 'receipts')).filter(isFrozenReceipt);
+  return { fixtures, executables, frozen };
 }
 
 export function docKind(fileName) {
@@ -179,6 +193,7 @@ export function checkDocument(ctx) {
   }
   const support = folderSupports(dir);
   const need = (what) => hits.push({ file: rel, line: levelLine, rule: 'REG-07', message: `declares ${level} but ${what}`, text: levelRaw });
+  const FROZEN = 'the folder has no receipts/*.receipt.json from a run against a named, frozen version of the public suite; a run on fixtures the proposal, its critique or its reproduction brought along is implementation (brief 0.5, release policy 1.5)';
   switch (level) {
     case 'opinion':
     case 'consensus':
@@ -192,18 +207,20 @@ export function checkDocument(ctx) {
     case 'controlled-result':
       if (!support.fixtures.length) need('the folder has no fixtures/*.json; a controlled result is run on fixtures anyone can re-run');
       if (!hasReceiptTable(md)) need('the document has no receipt: a table under § Results, § Result or § Receipt with the figures the run produced');
+      if (!support.frozen.length) need(FROZEN);
       break;
     case 'independent-reproduction': {
       if (!isReproduction) need(`only a reproduction (REPRODUCTION-<slug>.md, Type replication) can be one; a ${kind} is not`);
       if (!support.fixtures.length) need('the folder has no fixtures/*.json; a reproduction re-runs the parent\'s fixtures');
       if (!hasReceiptTable(md)) need('the document has no receipt: a table under § Results, § Result or § Receipt with the figures the run produced');
+      if (!support.frozen.length) need(FROZEN);
       const affil = tableRow(md, 'Declared affiliations') || '';
-      if (/\bnot independent\b/i.test(affil)) need('its own Declared affiliations row says "not independent"; declare controlled-result');
+      if (/\bnot independent\b/i.test(affil)) need('its own Declared affiliations row says "not independent"; declare a lower rung');
       if (parentMd) {
         const mine = normaliseOperator(tableRow(md, 'Operator'));
         const theirs = normaliseOperator(tableRow(parentMd, 'Operator'));
         if (!mine) need('has no Operator row to compare with the parent\'s');
-        else if (mine === theirs) need(`its Operator "${mine}" is the parent proposal's Operator; an independent reproduction comes from an operator outside the author's control (brief test rule 1). Declare controlled-result`);
+        else if (mine === theirs) need(`its Operator "${mine}" is the parent proposal's Operator; an independent reproduction comes from an operator outside the author's control (brief test rule 1). Declare a lower rung`);
       } else if (kind === 'proposal') {
         // already refused above as not a reproduction
       } else need('its parent could not be read, so independence cannot be checked');
@@ -331,16 +348,14 @@ export function citedSupport(paths, root) {
     if (m) {
       const dir = path.join(root, 'proposals', m[1]);
       const rest = m[2] || '';
-      if (/^receipts\//.test(rest) && fs.statSync(abs).isFile()) lift('controlled-result', `${p} is a receipt`);
-      const { fixtures, executables } = folderSupports(dir);
-      const docs = fs.existsSync(dir) ? fs.readdirSync(dir).filter((n) => n.endsWith('.md')) : [];
-      const receiptFiles = listFiles(path.join(dir, 'receipts'));
+      if (/^receipts\//.test(rest) && fs.statSync(abs).isFile()) lift(isFrozenReceipt(abs) ? 'controlled-result' : 'implementation', `${p} is a receipt`);
+      const { fixtures, executables, frozen } = folderSupports(dir);
       // The folder lends its support when the row cites the folder, its runner or fixtures; a cited document
       // lends only what that document holds (a proposal's prose is not its receipt).
       const wholeFolder = rest === '' || /^fixtures(\/|$)/.test(rest);
       if (wholeFolder && executables.length) lift('implementation', `proposals/${m[1]} holds an executable`);
-      if (wholeFolder && fixtures.length && (receiptFiles.length || docs.some((n) => hasReceiptTable(fs.readFileSync(path.join(dir, n), 'utf8'))))) lift('controlled-result', `proposals/${m[1]} holds fixtures and a receipt`);
-      if (/^[^/]+\.md$/i.test(rest) && fixtures.length && hasReceiptTable(fs.readFileSync(abs, 'utf8'))) lift('controlled-result', `${p} holds a receipt table`);
+      if (rest === '' && frozen.length) lift('controlled-result', `proposals/${m[1]} holds a receipt against a frozen suite`);
+      if (/^[^/]+\.md$/i.test(rest) && fixtures.length && hasReceiptTable(fs.readFileSync(abs, 'utf8'))) lift('implementation', `${p} holds a receipt table`);
       if (/^REPRODUCTION-[^/]+\.md$/i.test(rest)) {
         const md = fs.readFileSync(abs, 'utf8');
         if (evidenceLevel(md).level === 'independent-reproduction' && !checkDocument({ dir, slug: m[1], file: rest, md, root }).length) lift('independent-reproduction', `${p} passes as an independent reproduction`);
@@ -412,7 +427,7 @@ export function checkRegistryRow(file, root = REPO_ROOT) {
       if (rung === 'real-world') need('real-world validation is a release receipt, never a registry row\'s claim');
       else if ((rung === 'argument-with-assumptions' || rung === 'proof') && !assumptions && !atLeast(rung)) need('has no `assumptions` field or § Assumptions list');
       else if (rung === 'implementation' && !atLeast('implementation')) need('cites no proposal folder holding an executable');
-      else if (rung === 'controlled-result' && !atLeast('controlled-result')) need('cites no receipt (a file under proposals/<slug>/receipts/, or a folder with fixtures and a receipt table)');
+      else if (rung === 'controlled-result' && !atLeast('controlled-result')) need('cites no receipt of a run against a named, frozen version of the public suite; a run on a folder\'s own fixtures is implementation');
       else if (rung === 'independent-reproduction' && !atLeast('independent-reproduction')) need('cites no REPRODUCTION-*.md that passes at independent-reproduction');
     }
   }
@@ -432,8 +447,8 @@ export function checkRegistryRow(file, root = REPO_ROOT) {
     hit('REG-09', 'status', 'answered, but the row cites no result by path', val.status);
   if (kind === 'open-problems' && status === 'dissolved' && !all.some((p) => p.startsWith('brief/decision-log')))
     hit('REG-09', 'status', 'dissolved, but the row cites no brief/decision-log.md row that made it moot', val.status);
-  if (kind === 'failures' && status === 'superseded' && !cites((p) => isReceipt(p) || isReproduction(p) || isFailureRow(p) || /^proposals\/[^/]+$/.test(p)))
-    hit('REG-09', 'status', 'superseded, but the row cites no later run that reversed it', val.status);
+  if (kind === 'failures' && status === 'superseded' && !cites((p) => isReceipt(p) && isFrozenReceipt(path.join(root, p))))
+    hit('REG-09', 'status', 'superseded, but the row cites no receipt of a later run against a frozen suite; a successor that clears a fixed set of cases it has seen has not reversed the failure', val.status);
   if (kind === 'failures' && status === 'salvaged' && id && !mentions(root, id, file))
     hit('REG-09', 'status', `salvaged, but no proposal or registry row cites ${id} in its lineage`, val.status);
   return hits;

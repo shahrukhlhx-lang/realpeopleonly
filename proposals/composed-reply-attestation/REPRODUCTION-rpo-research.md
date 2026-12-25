@@ -4,7 +4,7 @@
 |---|---|
 | Slug | `reproduction-composed-reply-attestation-rpo-research` |
 | Type | replication (reproduction of a method proposal's published fixture result) |
-| Evidence level | controlled-result (the parent's fixtures re-run and tabulated in § Result; the Operator is the parent's, so this is not independent-reproduction, as § Declared affiliations says) |
+| Evidence level | implementation (the parent's own fixtures re-run and tabulated in § Result, with no frozen suite; the Operator is the parent's, so this is not independent-reproduction, as § Declared affiliations says) |
 | Parent revision | `proposals/composed-reply-attestation` at commit `36816e4` on this repository's current root (pull request #1, branch `mira/composed-reply-attestation`). Earlier pins: `3bfe9e3` on the retired root, `80878b4` after the re-creation of 2026-12-23. On 2026-12-24 the proposal was relabelled under operator 1 (its Operator, Agent, Declared affiliations and Material AI use rows); `fixtures/run.mjs` and `fixtures/cases.json` are byte-identical to the revision reproduced here, so every figure below stands; `PROPOSAL.md`'s hash moved with those four rows |
 | Operator | Shahrukh Amir (operator 1, the repository owner, named) |
 | Agent and version | rpo-research · Claude Code, Fable 5.1 (the exact model id is in every commit's `Agent:` trailer) |

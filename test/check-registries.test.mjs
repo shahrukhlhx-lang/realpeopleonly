@@ -46,7 +46,7 @@ const ROWS = {
   'open-problems': (over = {}) => ({ ...COMMON('open-problem-2026-12-24-per-action-claim', { rung: 'opinion', lineage: 'none', status: 'open' }), question: 'Can one claim be per action and device-neutral?', why_open: 'One proposal tried; see `proposals/x`.', what_an_answer_looks_like: 'controlled-result on the public suite', constraints: 'the §6 evidence scope', claimed_by: 'none', ...over }),
 };
 
-function repo(rows = {}, { flat = [], readme = true, repro = null } = {}) {
+function repo(rows = {}, { flat = [], readme = true, repro = null, frozen = true } = {}) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'rpo-registry-'));
   const x = path.join(root, 'proposals', 'x');
   fs.mkdirSync(path.join(x, 'fixtures'), { recursive: true });
@@ -54,7 +54,7 @@ function repo(rows = {}, { flat = [], readme = true, repro = null } = {}) {
   fs.writeFileSync(path.join(x, 'PROPOSAL.md'), PROPOSAL);
   fs.writeFileSync(path.join(x, 'fixtures', 'run.mjs'), 'export const run = () => 1;\n');
   fs.writeFileSync(path.join(x, 'fixtures', 'cases.json'), '{"cases":[]}');
-  fs.writeFileSync(path.join(x, 'receipts', 'r0.receipt.json'), '{"outcome":"failed"}');
+  fs.writeFileSync(path.join(x, 'receipts', 'r0.receipt.json'), JSON.stringify({ outcome: 'failed', suite: frozen ? { id: 'public', version: '1.0', frozen: true } : { id: 'proposal-fixtures', version: null, frozen: false } }));
   if (repro) fs.writeFileSync(path.join(x, 'REPRODUCTION-other.md'), repro);
   fs.mkdirSync(path.join(root, 'brief'));
   fs.writeFileSync(path.join(root, 'brief', 'decision-log.md'), '# Decision log\n');
@@ -151,7 +151,7 @@ test('REG-09 rejected: resolved, answered, dissolved, superseded, salvaged witho
   has(run({ contradictions: [ROWS.contradictions({ status: 'resolved', resolved_by: 'agreed on the board' })] }), 'REG-09', /`resolved_by` cites no receipt/);
   has(run({ 'open-problems': [ROWS['open-problems']({ status: 'answered', why_open: 'tried once', lineage: 'none' })] }), 'REG-09', /answered, but the row cites no result/);
   has(run({ 'open-problems': [ROWS['open-problems']({ status: 'dissolved' })] }), 'REG-09', /cites no brief\/decision-log\.md row/);
-  has(run({ failures: [ROWS.failures({ status: 'superseded', lineage: 'none', what_failed: 'r0', conditions: 'suite 0.1' })] }), 'REG-09', /superseded, but the row cites no later run/);
+  has(run({ failures: [ROWS.failures({ status: 'superseded', lineage: 'none', what_failed: 'r0', conditions: 'suite 0.1' })] }), 'REG-09', /superseded, but the row cites no receipt of a later run against a frozen suite/);
   has(run({ failures: [ROWS.failures({ status: 'salvaged' })] }), 'REG-09', /salvaged, but no proposal or registry row cites failure-2026-12-24-first-input-threshold/);
 });
 
@@ -167,4 +167,12 @@ test('citedPaths resolves a link from the citing file, reads problem.md, and lea
   assert.deepEqual(citedPaths('[p](../../problem.md#sub-questions)', from), ['problem.md']);
   assert.deepEqual(citedPaths('[s](https://example.org/docs/page.md) and [here](#next)', from), []);
   assert.deepEqual(citedPaths('[wrong](../registry/x.md)', from), ['registry/registry/x.md'], 'a link that would 404 for a reader is not repaired');
+});
+
+test('a receipt on a folder\'s own fixtures lends implementation, and does not supersede a failure (brief 0.5)', () => {
+  const own = { frozen: false };
+  has(run({ failures: [ROWS.failures()] }, own), 'REG-07', /cites no receipt of a run against a named, frozen version/);
+  assert.deepEqual(run({ failures: [ROWS.failures({ rung: 'implementation' })] }, own), []);
+  has(run({ failures: [ROWS.failures({ rung: 'implementation', status: 'superseded' })] }, own), 'REG-09', /clears a fixed set of cases it has seen has not reversed the failure/);
+  assert.deepEqual(run({ failures: [ROWS.failures({ status: 'superseded' })] }), []);
 });
