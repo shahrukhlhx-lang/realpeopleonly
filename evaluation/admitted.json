@@ -1,4 +1,6 @@
 {
-  "note": "Proposal folders the workflow executes. A maintainer adds one after reading its code; merging a proposal does not add it.",
-  "proposals": ["composed-reply-attestation"]
+  "note": "Proposal folders the workflow executes, each with the build a maintainer read. A folder whose code or fixtures changed since is not executed until a maintainer reads the change and lists the new build. Merging a proposal does not add it.",
+  "proposals": [
+    { "folder": "composed-reply-attestation", "build_sha256": "b18d7b19fb9f57df364cfc10b463d0bb3b7b00da13bc2c5f18a1bf28e796cc76" }
+  ]
 }

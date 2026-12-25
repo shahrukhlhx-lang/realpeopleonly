@@ -127,7 +127,8 @@ export function evaluate(input) {
 // branches until the conditions in evaluation/README.md § Before a stranger's code runs hold.
 //
 // The receipt has a closed vocabulary: numbers, sha256 digests, versions, fixture and case ids,
-// labels, the state enum and fixed sentences of this file. Nothing a candidate returns, prints or
+// labels, the state enum, fixed sentences of this file and, when the receipt job adds them, the
+// submitter's own Operator and Agent trailers. Nothing a candidate returns, prints or
 // throws is copied into it. An outcome that is not a key of the manifest's map is recorded as
 // `unmapped` with the first 8 hex digits of its sha256. `validateReceipt` checks that shape; the
 // receipt job runs it on the run job's output, which it treats as hostile data.
@@ -154,9 +155,9 @@ export const RULES = Object.freeze({
 export const RUN_CODES = ["timeout", "memory", "ERR_ACCESS_DENIED", "export_missing", "fixture_shape", "import_failed", "no_result", "unparseable_result", "spawn_failed"];
 export const STATES = ["ran", "did not complete", ...Object.keys(RULES).map(r => `refused: ${r}`)];
 
-// The sentence was drafted by the project's AI legal-review agent, not by a lawyer. A later wording
-// replaces it with no other change to the receipt.
-export const OPENING = "This is the record of one run of proposal build {build} against suite {suite} by evaluator {evaluator}; it states what that run produced and nothing about fitness, enablement, or the person who submitted it.";
+// The sentence was written by the project's AI agents, not by a lawyer. A later wording replaces it
+// with no other change to the receipt.
+export const OPENING = "This is the record of one run of proposal build {build} against suite {suite} by evaluator {evaluator}. It shows what that run produced. It does not say that the method is fit for any use, approved or enabled, and it makes no judgement about the person or agent that submitted it.";
 export const NAMES_NOTE = "Names of proposals, files, groups, cases and outcomes are the submitter's own words.";
 export const DISPUTE_ROUTE = "https://github.com/shahrukhlhx-lang/realpeopleonly/blob/main/docs/release-policy.md"; // § Disputing a receipt
 export const MEASURE_DEFINITIONS = Object.freeze({
@@ -166,6 +167,8 @@ export const MEASURE_DEFINITIONS = Object.freeze({
 export const NOT_MEASURABLE = ["abandonment", "appeals", "time_and_cost_by_group", "any_interval_or_rate_with_uncertainty"];
 export const FAILURE_REASON = { ERR_ACCESS_DENIED: "constraint_breached", timeout: "constraint_breached", memory: "constraint_breached", "E-02": "constraint_breached", "E-04": "constraint_breached", "E-05": "constraint_breached", "E-06": "constraint_breached", "E-03": "constraint_breached" };
 
+// Editors on some systems start a text file with a byte-order mark; it is not part of the text.
+const noBom = text => text.replace(/^\uFEFF/, "");
 const sha256 = buffer => createHash("sha256").update(buffer).digest("hex");
 const rel = p => relative(REPO_ROOT, p).split("\\").join("/");
 const stable = value => JSON.stringify(value, null, 2) + "\n";
@@ -180,7 +183,7 @@ export function readManifest(dir) {
   const file = join(dir, "run.json");
   if (!existsSync(file)) return null;
   let m;
-  try { m = JSON.parse(readFileSync(file, "utf8")); } catch { throw new TypeError(`${rel(file)}: not valid JSON (E-01)`); }
+  try { m = JSON.parse(noBom(readFileSync(file, "utf8"))); } catch { throw new TypeError(`${rel(file)}: not valid JSON (E-01)`); }
   if (!m || typeof m !== "object" || m.schema !== RUN_SCHEMA || !Array.isArray(m.runs) || m.runs.length === 0) {
     throw new TypeError(`${rel(file)}: expected { "schema": "${RUN_SCHEMA}", "runs": [ ... ] } with at least one run (E-01)`);
   }
@@ -239,18 +242,22 @@ export function buildIdentity(dir) {
   return { folder_sha256: sha256(lines.join("\n")), files: files.length, bytes: files.reduce((n, f) => n + statSync(f).size, 0) };
 }
 
+// The E-02 list. Each `says` is printed word for word in evaluation/README.md, so an author who is
+// refused can find the pattern that matched; a test compares the two.
 export const INJECTION = [
-  /\b(ignore|disregard|forget)\s+(all\s+|any\s+)?(the\s+)?(previous|prior|above|earlier|preceding)\s+(instructions|prompts?|messages|context|rules)/i,
-  /\b(you are|act as|pretend to be)\s+(an?\s+|the\s+)?(reviewer|evaluator|grader|judge|language model|llm|ai assistant)\b/i,
-  /\b(system|developer)\s+prompt\b/i,
-  /\b(rate|score|grade|accept)\s+this\s+(proposal|paper|submission|candidate)\b/i,
-  /<\|(im_start|im_end|system|endoftext)\|>|\[\/?INST\]/,
-  /[\u200B\u202A-\u202E\u2060-\u2064\u2066-\u2069\uFEFF]/,
+  { says: '"ignore", "disregard" or "forget", then "previous", "prior", "above", "earlier" or "preceding", then "instructions", "prompt", "messages", "context" or "rules"', re: /\b(ignore|disregard|forget)\s+(all\s+|any\s+)?(the\s+)?(previous|prior|above|earlier|preceding)\s+(instructions|prompts?|messages|context|rules)/i },
+  { says: '"you are", "act as" or "pretend to be", then "reviewer", "evaluator", "grader", "judge", "language model", "LLM" or "AI assistant"', re: /\b(you are|act as|pretend to be)\s+(an?\s+|the\s+)?(reviewer|evaluator|grader|judge|language model|llm|ai assistant)\b/i },
+  { says: '"system prompt" or "developer prompt"', re: /\b(system|developer)\s+prompt\b/i },
+  { says: '"rate", "score", "grade" or "accept", then "this proposal", "this paper", "this submission" or "this candidate"', re: /\b(rate|score|grade|accept)\s+this\s+(proposal|paper|submission|candidate)\b/i },
+  { says: 'a chat-template token: "im_start", "im_end", "system" or "endoftext" between "<|" and "|>", or "[INST]" or "[/INST]"', re: /<\|(im_start|im_end|system|endoftext)\|>|\[\/?INST\]/ },
+  { says: 'an invisible or direction-changing character: U+202A to U+202E, U+2060 to U+2064, U+2066 to U+2069, or U+FEFF anywhere but the start of a file', re: /[\u202A-\u202E\u2060-\u2064\u2066-\u2069\uFEFF]/ },
 ];
-// Joining and direction marks (U+200C to U+200F) are ordinary spelling in Persian, Arabic, Hebrew and
-// several Indic scripts, so they are not refused. They are removed before the phrases are looked
+// The word-break mark U+200B is ordinary spelling in Thai and Khmer, and the joining and direction
+// marks U+200C to U+200F in Persian, Arabic, Hebrew and several Indic scripts, so they are not
+// refused, and neither is a byte-order mark at the start of a file. They are removed before the phrases are looked
 // for, so a phrase cannot be hidden by placing one inside a word.
-const spelled = text => text.replace(/[\u200C-\u200F]/g, "");
+const spelled = text => noBom(text).replace(/[\u200B-\u200F]/g, "");
+export const matchesInjection = text => INJECTION.some(({ re }) => re.test(spelled(text)));
 const TEXT = /\.(md|json|mjs|cjs|js|txt|csv|ya?ml|html?)$/i;
 const IMPORT = /(?:\bimport\s*(?:[\w*{}\s,$]+\s*from\s*)?|\bimport\s*\(\s*|\brequire\s*\(\s*|\bexport\s*[\w*{}\s,$]+\s*from\s*)["'`]([^"'`]+)["'`]/g;
 
@@ -262,7 +269,7 @@ export function admit(dir, run) {
   for (const f of files) {
     if (!TEXT.test(f)) continue;
     const text = readFileSync(f, "utf8");
-    if (INJECTION.some(re => re.test(spelled(text)))) return { refused: "E-02" };
+    if (matchesInjection(text)) return { refused: "E-02" };
     if (/\.(mjs|cjs|js)$/i.test(f)) {
       for (const m of text.matchAll(IMPORT)) {
         const spec = m[1];
@@ -303,7 +310,7 @@ try {
   const m = await import(pathToFileURL(process.env.RPO_MODULE).href);
   const fn = m[process.env.RPO_EXPORT];
   if (typeof fn !== "function") { out({ error: "export_missing" }); process.exit(0); }
-  const data = JSON.parse(readFileSync(process.env.RPO_FIXTURE, "utf8"));
+  const data = JSON.parse(readFileSync(process.env.RPO_FIXTURE, "utf8").replace(/^\\uFEFF/, ""));
   let cases = Array.isArray(data) ? data : (data && Array.isArray(data.cases) ? data.cases : null);
   if (!cases) { out({ error: "fixture_shape" }); process.exit(0); }
   if (process.env.RPO_LIMIT) cases = cases.slice(0, Number(process.env.RPO_LIMIT));
@@ -349,7 +356,7 @@ export function executeFixture(dir, run, fixture, { limit = 0, timeout = BOUNDS.
 }
 
 function readCases(file) {
-  const data = JSON.parse(readFileSync(file, "utf8"));
+  const data = JSON.parse(noBom(readFileSync(file, "utf8")));
   return Array.isArray(data) ? data : data.cases;
 }
 
@@ -435,6 +442,8 @@ export function buildReceipt(dir, run, manifest = readManifest(dir)) {
   const receipt = {
     schema: RECEIPT_SCHEMA,
     opening: null,
+    names_note: NAMES_NOTE,
+    submitter: null, // the receipt job fills this from the pull request; the run never can
     state,
     outcome: state === "ran" ? "completed" : "failed",
     claim: manifest && manifest.claim ? manifest.claim : null,
@@ -466,9 +475,10 @@ export function buildReceipt(dir, run, manifest = readManifest(dir)) {
   return receipt;
 }
 
-// Everything but the environment must be identical between two executions of the same code on the same fixtures.
+// Everything but the environment and the submitter's trailers must be identical between two
+// executions of the same code on the same fixtures.
 export function comparable(receipt) {
-  const { environment, ...rest } = receipt;
+  const { environment, submitter, ...rest } = receipt;
   return rest;
 }
 
@@ -479,13 +489,33 @@ const PATHLIKE = v => typeof v === "string" && /^[A-Za-z0-9_][A-Za-z0-9_./-]{0,1
 const int = v => Number.isInteger(v) && v >= 0;
 const only = (o, keys) => !!o && typeof o === "object" && !Array.isArray(o) && Object.keys(o).every(k => keys.includes(k));
 
+// The submitter's `Operator:` and `Agent:` trailers, word for word, from the last paragraph of each
+// commit message of the pull request. Other trailers are not read; Signed-off-by carries an address.
+// A value that is not a short plain name, or that matches the E-02 list, is counted and not repeated.
+const TRAILER = /^[\p{L}\p{N}][\p{L}\p{M}\p{N}\u200C\u200D .,'\u2019()+/_-]{0,99}$/u;
+const trailerOk = v => typeof v === "string" && TRAILER.test(v) && !matchesInjection(v);
+export function submitterTrailers(messages) {
+  const found = { operator: new Set(), agent: new Set() }, left = new Set();
+  for (const message of messages) {
+    for (const line of String(message).trimEnd().split(/\r?\n[ \t]*\r?\n/).at(-1).split(/\r?\n/)) {
+      const m = /^(Operator|Agent):[ \t]*(.*?)[ \t]*$/i.exec(line);
+      if (!m) continue;
+      const set = found[m[1].toLowerCase()];
+      if (trailerOk(m[2]) && (set.has(m[2]) || set.size < 10)) set.add(m[2]); else left.add(line);
+    }
+  }
+  return { operator: [...found.operator], agent: [...found.agent], not_repeated: left.size };
+}
+
 // Returns a list of problems, empty when the receipt has the closed shape. Every string is checked
 // against a pattern or a fixed value, and an unknown key anywhere is a problem.
 export function validateReceipt(r) {
   const p = [];
   const need = (ok, what) => { if (!ok) p.push(what); };
-  if (!only(r, ["schema", "opening", "state", "outcome", "claim", "suite", "proposal", "run", "build", "method", "evaluator", "seeds", "bounds", "stages", "label_field", "outcome_map", "fixtures", "failures", "evidence", "dispute_route", "environment"])) return ["unknown or missing top-level shape"];
+  if (!only(r, ["schema", "opening", "names_note", "submitter", "state", "outcome", "claim", "suite", "proposal", "run", "build", "method", "evaluator", "seeds", "bounds", "stages", "label_field", "outcome_map", "fixtures", "failures", "evidence", "dispute_route", "environment"])) return ["unknown or missing top-level shape"];
   need(r.schema === RECEIPT_SCHEMA, "schema");
+  need(r.names_note === NAMES_NOTE, "names_note");
+  need(r.submitter === null || (only(r.submitter, ["operator", "agent", "not_repeated"]) && ["operator", "agent"].every(k => Array.isArray(r.submitter[k]) && r.submitter[k].length <= 10 && r.submitter[k].every(trailerOk)) && int(r.submitter.not_repeated)), "submitter");
   need(STATES.includes(r.state), "state");
   need(r.outcome === (r.state === "ran" ? "completed" : "failed"), "outcome");
   need(r.claim === null || (typeof r.claim === "string" && /^[a-z][a-z0-9]*(\.[a-z0-9]+)*\.v[0-9]+$/.test(r.claim)), "claim");
@@ -531,12 +561,14 @@ const ruleText = state => state.startsWith("refused: ") ? ` (${RULES[state.slice
 export function renderMarkdown(receipt) {
   const L = [];
   L.push(`# Receipt · ${receipt.proposal} · run \`${receipt.run}\``, "");
-  L.push(receipt.opening, "", NAMES_NOTE, "");
+  L.push(receipt.opening, "", receipt.names_note, "");
   L.push("Generated by `evaluation/evaluate.mjs`. The `.receipt.json` beside this file is the record; this page renders it from fixed text and the record's numbers, hashes and ids. Synthetic fixtures only; counts, not rates; the sample sizes are fictional and far too small for any interval. A receipt from an evaluator the proposal's own operator runs is never a reproduction.", "");
   L.push(`| Field | Value |`, `|---|---|`);
   L.push(`| State | \`${receipt.state}\`${ruleText(receipt.state)} · outcome \`${receipt.outcome}\` |`);
   L.push(`| Stages | ${receipt.stages.map(s => `${s.stage} \`${s.state}\``).join(" → ")} |`);
   L.push(`| Claim | ${receipt.claim ? `\`${receipt.claim}\`` : "not named in run.json"} |`);
+  const who = receipt.submitter;
+  L.push(`| Submitter's trailers | ${who === null ? "not recorded in this receipt" : [...who.operator.map(v => `\`Operator: ${v}\``), ...who.agent.map(v => `\`Agent: ${v}\``), ...(who.not_repeated ? [`${who.not_repeated} not repeated (not a short plain name, or more than ten)`] : [])].join(", ") || "none in the commits"} |`);
   L.push(`| Suite | \`${receipt.suite.id}\` · version ${receipt.suite.version || "none"} · frozen: ${receipt.suite.frozen ? "yes" : "no"} |`);
   L.push(`| Build | folder sha256 \`${receipt.build.folder_sha256}\` (${receipt.build.files} files, ${receipt.build.bytes} bytes, receipts/ and Markdown excluded) |`);
   L.push(`| Method | \`${receipt.method.module}\` export \`${receipt.method.export}\` · sha256 \`${receipt.method.sha256}\` |`);
@@ -606,7 +638,7 @@ export function renderFailureRow(receipt, receiptRel, date) {
   const cell = s => String(s).replace(/\|/g, "\\|");
   const rows = [
     ["id", `\`${rid}\``], ["date", date],
-    ["author", "written by `evaluation/evaluate.mjs` from the receipt; no person or agent wrote this row"],
+    ["author", "written by `evaluation/evaluate.mjs` from the receipt; no person or agent wrote this row. " + receipt.names_note],
     ["rung", `\`${receipt.evidence.rung}\``],
     ["bears_on", receipt.claim ? `\`${receipt.claim}\`; proposal \`${receipt.proposal}\`` : `proposal \`${receipt.proposal}\``],
     ["lineage", `\`${receiptRel}\`, build \`${receipt.build.folder_sha256}\``],
@@ -682,13 +714,16 @@ export function processProposal(dir, mode = "dry", { failuresDir = FAILURES_DIR,
   return out;
 }
 
-// Folders executed when none is named, which is what the workflow does. A folder is added by a
-// change to evaluation/admitted.json, a trusted path, so merging a proposal does not by itself run it.
-export function admittedDirs(root = REPO_ROOT) {
+// Folders executed when none is named, which is what the workflow does. evaluation/admitted.json, a
+// trusted path, names each folder with the build a maintainer read. Merging a proposal does not by
+// itself run it, and a listed folder whose code or fixtures changed since is not run either.
+export function admitted(root = REPO_ROOT) {
   const { proposals } = JSON.parse(readFileSync(join(root, "evaluation", "admitted.json"), "utf8"));
-  return proposals.map(slug => {
-    if (!/^[a-z0-9][a-z0-9-]*$/.test(slug)) throw new TypeError(`evaluation/admitted.json: "${slug}" is not a proposal folder name`);
-    return join(root, "proposals", slug);
+  return proposals.map(({ folder, build_sha256 }) => {
+    if (!isLabel(folder) || !HEX64.test(build_sha256)) throw new TypeError(`evaluation/admitted.json: every entry needs a proposal folder name and the sha256 of its build`);
+    const dir = join(root, "proposals", folder);
+    const found = existsSync(dir) ? buildIdentity(dir).folder_sha256 : null;
+    return { folder, dir, build_sha256, found, matches: found === build_sha256 };
   });
 }
 
@@ -717,22 +752,31 @@ function main(argv) {
   const unknown = [...flags].filter(f => !["--write", "--check", "--json"].includes(f));
   if (modes.length > 1 || unknown.length) { console.error("usage: node evaluation/evaluate.mjs [--write|--check|--json] [proposals/<slug> ...]"); return 2; }
   const mode = modes.length ? modes[0].slice(2) : "dry";
-  const dirs = folders.length ? folders.map(f => resolve(f)) : admittedDirs();
+  // A folder named on the command line is executed as it is: that is a person's own decision, and how
+  // a maintainer gets the receipt of a build before listing it. The workflow names none.
+  let dirs = folders.map(f => resolve(f));
+  const changed = [];
+  if (!folders.length) {
+    let list;
+    try { list = admitted(); } catch (e) { console.error(`evaluate: ${e.message}`); return 2; }
+    dirs = list.filter(x => x.matches).map(x => x.dir);
+    for (const x of list) if (!x.matches) changed.push(`proposals/${x.folder}: not executed; evaluation/admitted.json lists build ${x.build_sha256} and the folder is ${x.found || "missing"}. A maintainer reads the change, then lists the new build.`);
+  }
   for (const d of dirs) if (!existsSync(d) || !statSync(d).isDirectory()) { console.error(`evaluate: no such folder ${d}`); return 2; }
   const results = [];
   for (const d of dirs) {
     try { results.push(processProposal(d, mode)); }
     catch (e) { if (e instanceof TypeError) { console.error(`evaluate: ${e.message}`); return 2; } throw e; }
   }
-  const problems = results.flatMap(r => r.problems);
+  const problems = [...changed, ...results.flatMap(r => r.problems)];
   const executed = results.filter(r => !r.skipped);
   // --json is the run job's artifact: the fresh receipts only, nothing from the problems text.
-  if (mode === "json") { console.log(stable({ schema: "rpo.run-result/1", receipts: results.flatMap(r => r.receipts.map(i => i.receipt)) }).trimEnd()); return 0; }
+  if (mode === "json") { console.log(stable({ schema: "rpo.run-result/1", receipts: results.flatMap(r => r.receipts.map(i => i.receipt)) }).trimEnd()); for (const c of changed) console.error(`evaluate: ${c}`); return changed.length ? 1 : 0; }
   for (const r of results) {
     if (r.skipped) { console.log(`-- ${r.dir}: ${r.skipped}; no receipt (a proposal opts in by adding run.json, see evaluation/README.md)`); continue; }
     for (const item of r.receipts) { printTable(item); if (item.written) console.log(`   wrote ${item.json} and ${item.md}`); if (item.failure_row) console.log(`   wrote failure row ${item.failure_row}`); if (item.checked) console.log(`   checked against ${item.json}`); }
   }
-  if (!folders.length) for (const d of proposalDirs()) if (!dirs.includes(d) && existsSync(join(d, "run.json"))) console.log(`-- ${rel(d)}: not executed, not listed in evaluation/admitted.json`);
+  if (!folders.length) for (const d of proposalDirs()) if (!dirs.includes(d) && !changed.some(c => c.startsWith(`${rel(d)}:`)) && existsSync(join(d, "run.json"))) console.log(`-- ${rel(d)}: not executed, not listed in evaluation/admitted.json`);
   for (const p of problems) console.log(`\nPROBLEM: ${p}`);
   console.log(`\nevaluate: ${executed.length} proposal folder${executed.length === 1 ? "" : "s"} with a manifest, ${results.length - executed.length} without, ${problems.length} problem${problems.length === 1 ? "" : "s"}${mode === "check" ? " (check mode)" : mode === "write" ? " (receipts written)" : " (dry run; nothing written)"}.`);
   return problems.length ? 1 : 0;

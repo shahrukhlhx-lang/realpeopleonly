@@ -83,6 +83,9 @@ jobs:
     needs: run
     runs-on: ubuntu-24.04
     timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read # the submitter's trailers, from the commits the API lists
     steps:
       - name: Check out the base revision, never the pull request
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
@@ -97,10 +100,21 @@ jobs:
         with:
           name: raw-result
           path: artifact
+      - name: List the pull request's commit messages from the API, as data
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+        run: gh api --paginate "repos/$REPO/pulls/$PR/commits" --jq '.[] | [.sha, .commit.message] | @json' > commits.jsonl
       - name: Read the artifact as hostile data and render it from the base template (staging mode)
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           if [ -f evaluation/validate-receipts.mjs ]; then
-            node evaluation/validate-receipts.mjs artifact/raw-result.json --summary "$GITHUB_STEP_SUMMARY"
+            set -- artifact/raw-result.json --summary "$GITHUB_STEP_SUMMARY"
+            if [ -f commits.jsonl ]; then set -- "$@" --commits commits.jsonl --head "$HEAD_SHA"; fi
+            node evaluation/validate-receipts.mjs "$@"
           else
             echo "The base revision has no receipt validator yet; nothing rendered. This is expected only for the pull request that adds it." >> "$GITHUB_STEP_SUMMARY"
           fi
