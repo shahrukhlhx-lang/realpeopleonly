@@ -1,4 +1,4 @@
-name: Proposal intake (REG-06 evidence scope)
+name: Proposal intake (REG-06 evidence scope; REG-07 evidence level, REG-08 lineage, REG-09 results outrank prose)
 on:
   push:
   pull_request:
@@ -18,3 +18,7 @@ jobs:
         run: node scripts/check-proposals.mjs
       - name: The check's own tests (admissible shapes stay clean, every widening stays caught)
         run: node --test test/check-proposals.test.mjs
+      - name: Every proposal, critique and reproduction declares an evidence level its folder supports and a parent that exists; a decision-log figure cites a receipt
+        run: node scripts/check-evidence.mjs
+      - name: The evidence check's own tests (every refusal has a negative case)
+        run: node --test test/check-evidence.test.mjs

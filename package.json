@@ -12,6 +12,7 @@
     "test": "node --test",
     "example": "node evaluation/compare.mjs evaluation/fixtures/improvement.json",
     "check:public": "node scripts/check-public.mjs",
-    "check:proposals": "node scripts/check-proposals.mjs"
+    "check:proposals": "node scripts/check-proposals.mjs",
+    "check:evidence": "node scripts/check-evidence.mjs"
   }
 }
