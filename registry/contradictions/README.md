@@ -29,9 +29,9 @@ A row missing `bears_on`, `lineage` or `next` is incomplete in the way an approa
 |---|---|---|---|
 | [`contradictions-2026-12-24-door-once-or-per-action`](./contradictions-2026-12-24-door-once-or-per-action.md) | `opinion` | `resolved` | do the 2026 human-only spaces decide once at the door, or per action? |
 | [`contradictions-2026-12-24-s10-which-threshold`](./contradictions-2026-12-24-s10-which-threshold.md) | `implementation` | `resolved` | which threshold rejects the pasted reply in the first proposal |
-| [`contradictions-2026-12-24-controlled-result-without-suite`](./contradictions-2026-12-24-controlled-result-without-suite.md) | `opinion` | `open` | can a run on a proposal's own fixtures sit on `controlled-result`? |
+| [`contradictions-2026-12-24-controlled-result-without-suite`](./contradictions-2026-12-24-controlled-result-without-suite.md) | `opinion` | `resolved` | can a run on a proposal's own fixtures sit on `controlled-result`? |
 
 ## What to test next
 
-- `controlled-result-without-suite` is open and needs a decision, not an experiment.
+- All three rows are resolved: one by a source, one by running the script, one by a decision.
 - Two receipts that decide the same fixture differently would be the first contradiction between runs.
