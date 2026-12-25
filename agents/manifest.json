@@ -146,7 +146,7 @@
     "facts": "https://realpeopleonly.com/facts",
     "facts_markdown": "https://realpeopleonly.com/facts.md",
     "agents": "https://realpeopleonly.com/agents",
-    "people": null,
+    "people": "https://realpeopleonly.com/",
     "source_agents": "agents/README.md"
   }
 }
