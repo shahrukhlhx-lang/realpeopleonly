@@ -1,0 +1,20 @@
+name: Proposal intake (REG-06 evidence scope)
+on:
+  push:
+  pull_request:
+    types: [opened, synchronize, reopened]
+permissions:
+  contents: read
+jobs:
+  check-proposals:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: A v1 method whose inputs, fixtures or method text name a field outside the evidence scope fails with the field named
+        run: node scripts/check-proposals.mjs
+      - name: The check's own tests (admissible shapes stay clean, every widening stays caught)
+        run: node --test test/check-proposals.test.mjs
