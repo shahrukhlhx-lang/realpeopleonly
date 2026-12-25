@@ -12,7 +12,7 @@
 
 ## Sources
 
-Read on 2026-12-24; the quotation marks in the table are verbatim from these pages.
+Read again on 2026-12-25 (first read 2026-12-24); the quotation marks in the table are verbatim from these pages.
 
 1. PRSN, "How Human Verification Works" (the deployed system: attestation, cue, sensors, server evaluation, outcome, data handling, cost of attack; the proposed extension). https://prsn.you/verification/how-it-works
 2. PRSN, "Human Verification" (overview, "a product of FRE Studios"). https://prsn.you/verification
