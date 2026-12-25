@@ -224,11 +224,16 @@ function folderFiles(dir) {
   return out;
 }
 
-// Build identity: sha256 over the sorted (path, sha256) list of every file in the folder except
-// receipts/, so that writing a receipt does not change the build it describes.
+// What a run can read: every file in the folder except receipts/ and Markdown. The build identity
+// covers exactly these files and the sandbox opens exactly these files, so writing a receipt or
+// filing a critique beside the proposal does not change the build, and a method cannot keep part
+// of itself in a document the identity leaves out.
+export const runnableFiles = dir => folderFiles(resolve(dir)).filter(f => !/\.md$/i.test(f));
+
+// Build identity: sha256 over the sorted (path, sha256) list of the runnable files.
 export function buildIdentity(dir) {
   const base = resolve(dir);
-  const files = folderFiles(base);
+  const files = runnableFiles(base);
   const lines = files.map(f => `${relative(base, f).split("\\").join("/")} ${sha256(readFileSync(f))}`);
   return { folder_sha256: sha256(lines.join("\n")), files: files.length, bytes: files.reduce((n, f) => n + statSync(f).size, 0) };
 }
@@ -247,7 +252,7 @@ const IMPORT = /(?:\bimport\s*(?:[\w*{}\s,$]+\s*from\s*)?|\bimport\s*\(\s*|\breq
 export function admit(dir, run) {
   const real = resolve(dir);
   const files = folderFiles(real);
-  if (buildIdentity(real).bytes > BOUNDS.max_folder_bytes) return { refused: "E-04" };
+  if (files.reduce((n, f) => n + statSync(f).size, 0) > BOUNDS.max_folder_bytes) return { refused: "E-04" };
   for (const f of run.fixtures) if (statSync(resolve(real, f)).size > BOUNDS.max_fixture_bytes) return { refused: "E-04" };
   for (const f of files) {
     if (!TEXT.test(f)) continue;
@@ -313,7 +318,7 @@ try {
 // The folder is resolved to its real path: the permission model compares real paths, and a
 // temporary directory behind a symlink would otherwise be refused along with everything else.
 export function sandboxFlags(dir) {
-  return ["--permission", `--allow-fs-read=${realpathSync(resolve(dir))}`, `--max-old-space-size=${BOUNDS.heap_mb}`];
+  return ["--permission", ...runnableFiles(realpathSync(resolve(dir))).map(f => `--allow-fs-read=${f}`), `--max-old-space-size=${BOUNDS.heap_mb}`];
 }
 
 // Execute one (module, fixture) pair in the sandbox. Returns { decisions } or { error } with the
@@ -527,7 +532,7 @@ export function renderMarkdown(receipt) {
   L.push(`| Stages | ${receipt.stages.map(s => `${s.stage} \`${s.state}\``).join(" → ")} |`);
   L.push(`| Claim | ${receipt.claim ? `\`${receipt.claim}\`` : "not named in run.json"} |`);
   L.push(`| Suite | \`${receipt.suite.id}\` · version ${receipt.suite.version || "none"} · frozen: ${receipt.suite.frozen ? "yes" : "no"} |`);
-  L.push(`| Build | folder sha256 \`${receipt.build.folder_sha256}\` (${receipt.build.files} files, ${receipt.build.bytes} bytes, receipts/ excluded) |`);
+  L.push(`| Build | folder sha256 \`${receipt.build.folder_sha256}\` (${receipt.build.files} files, ${receipt.build.bytes} bytes, receipts/ and Markdown excluded) |`);
   L.push(`| Method | \`${receipt.method.module}\` export \`${receipt.method.export}\` · sha256 \`${receipt.method.sha256}\` |`);
   L.push(`| Evaluator | \`${receipt.evaluator.path}\` · sha256 \`${receipt.evaluator.sha256}\` |`);
   L.push(`| Seeds | ${receipt.seeds.join(", ")} (Math.random in the child) |`);
@@ -606,7 +611,7 @@ export function renderFailureRow(receipt, receiptRel, date) {
     ["conditions", `suite \`${receipt.suite.id}\` (${receipt.suite.frozen ? receipt.suite.version : "not frozen"}); fixtures ${receipt.fixtures.length ? receipt.fixtures.map(f => `\`${f.path}\``).join(", ") : "none completed"}; bounds as in the receipt; evaluator sha256 \`${receipt.evaluator.sha256}\``],
     ["reason", `\`${reason}\`: ${Object.hasOwn(RULES, first.code) ? `rule ${first.code}, ${RULES[first.code]}` : `run code \`${first.code}\``}.`],
     ["salvage", "none recorded by the evaluator"],
-    ["next", "The author may revise and re-run; a later receipt with state `ran` on a new build supersedes this row by a link here. A dispute goes to the route named in the receipt."],
+    ["next", "The author may revise and re-run; a later receipt with state `ran` supersedes this row by a link here. A dispute goes to the route named in the receipt."],
   ];
   return { id: rid, text: [`# Failures · ${receipt.proposal} run \`${receipt.run}\` did not complete`, "", "| Field | Value |", "|---|---|", ...rows.map(([k, v]) => `| ${k} | ${cell(v)} |`)].join("\n") + "\n" };
 }

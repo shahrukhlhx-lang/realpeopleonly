@@ -1,6 +1,6 @@
 {
   "schema": "rpo.receipt/2",
-  "opening": "This is the record of one run of proposal build 69172ecf02df against suite proposal-fixtures (not frozen) by evaluator da99aeff19c1; it states what that run produced and nothing about fitness, enablement, or the person who submitted it.",
+  "opening": "This is the record of one run of proposal build b18d7b19fb9f against suite proposal-fixtures (not frozen) by evaluator 7b5203cbc468; it states what that run produced and nothing about fitness, enablement, or the person who submitted it.",
   "state": "ran",
   "outcome": "completed",
   "claim": "participation.reply.v1",
@@ -12,9 +12,9 @@
   "proposal": "composed-reply-attestation",
   "run": "r0",
   "build": {
-    "folder_sha256": "69172ecf02dfd58b1a9b8bea7f181deeadf682353565b1b23cfd94bda78fa8d0",
-    "files": 8,
-    "bytes": 44231
+    "folder_sha256": "b18d7b19fb9f57df364cfc10b463d0bb3b7b00da13bc2c5f18a1bf28e796cc76",
+    "files": 5,
+    "bytes": 16309
   },
   "method": {
     "module": "fixtures/run.mjs",
@@ -23,7 +23,7 @@
   },
   "evaluator": {
     "path": "evaluation/evaluate.mjs",
-    "sha256": "da99aeff19c15962446230b4815cadceca146f145ed43b50e5624d6f466420f2"
+    "sha256": "7b5203cbc46886370a945b6b4f85c00233947d1a5c7d93c5b8ae7d7f2d5aa07d"
   },
   "seeds": [
     20261224
@@ -432,8 +432,8 @@
     "node": "v26.3.0",
     "platform": "darwin",
     "network_namespace": false,
-    "repository_commit": "fd66a10cdb1734c1c0f84a9690702142c107b6d5",
+    "repository_commit": "560d67b4b52f5f05e3e5260ac6f2f0a2b81e0457",
     "ci": false,
-    "generated_at": "2026-12-24T12:37:41.716Z"
+    "generated_at": "2026-12-25T03:42:52.041Z"
   }
 }

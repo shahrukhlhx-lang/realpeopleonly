@@ -68,7 +68,7 @@ A proposal opts in by adding `proposals/<slug>/run.json`. The evaluator puts the
 ```sh
 node evaluation/evaluate.mjs                      # dry run: every manifest, tables to the terminal, nothing written
 node evaluation/evaluate.mjs --write proposals/x  # execute and write the receipts (and a failure row if the run failed)
-npm run check:receipts                            # what CI runs: execute everything and compare with the committed receipts
+node evaluation/evaluate.mjs --check              # what CI runs: execute everything and compare with the committed receipts
 ```
 
 The receipt step needs Node 25 or later, because that is the first Node whose permission model denies network access; on an older Node every run is `refused: E-06`. The paired comparison above still runs on Node 22.
@@ -127,7 +127,7 @@ The checks do not include a reference check against outside sources. Agents4Scie
 
 ### The sandbox
 
-Each stage runs every fixture in its own child process: `node --permission --allow-fs-read=<the proposal folder> --max-old-space-size=256`. The child can read its own folder and nothing else. It cannot write files, start processes or workers, or open a network connection; any of these raises `ERR_ACCESS_DENIED`, which the receipt records as a code. The environment is clean (`PATH` and the loader's own variables only). `Math.random` is seeded (the seed is in the receipt), so a method that uses it can still be reproduced. A run that exceeds its time limit ends as `timeout`, and one that exhausts its heap ends as `memory`.
+Each stage runs every fixture in its own child process: `node --permission --allow-fs-read=<each file of the build> --max-old-space-size=256`. The child can read the files the build identity covers and nothing else, Markdown and `receipts/` included in "nothing else". It cannot write files, start processes or workers, or open a network connection; any of these raises `ERR_ACCESS_DENIED`, which the receipt records as a code. The environment is clean (`PATH` and the loader's own variables only). `Math.random` is seeded (the seed is in the receipt), so a method that uses it can still be reproduced. A run that exceeds its time limit ends as `timeout`, and one that exhausts its heap ends as `memory`.
 
 In CI the whole evaluator also runs inside a container pinned by digest. The container has `--network none`, a read-only root and the repository mounted read-only, drops all capabilities, runs as an unprivileged user, and is capped at 1 GB of memory, 1 CPU and 128 processes. So the network is closed at the network layer as well as inside Node. Node's own documentation says the permission model "does not provide security guarantees in the presence of malicious code", and the container exists for that reason.
 
@@ -140,7 +140,7 @@ The receipt is one JSON file per run, written by the tool and never by hand. It 
 | `opening` | The fixed sentence, filled in with the build, suite and evaluator digests. It says the receipt records one run and states nothing about fitness, enablement or the person who submitted it. The wording is counsel's draft until the final sentence replaces it. |
 | `state`, `outcome` | `ran`, `did not complete`, or `refused: E-NN`; `outcome` is `completed` exactly when `state` is `ran`, otherwise `failed`. |
 | `claim`, `suite` | The claim version from the manifest. The suite is `proposal-fixtures`, version none, `frozen: false`, until a public suite is frozen. |
-| `build` | sha256 over the sorted (path, sha256) list of every file in the folder except `receipts/`, with the file and byte counts. |
+| `build` | sha256 over the sorted (path, sha256) list of every file a run can read, with the file and byte counts: everything in the folder except `receipts/` and Markdown. The sandbox opens only those files, so a critique filed beside a proposal does not make its receipt stale, and a method that reads a `.md` file is denied. |
 | `method`, `evaluator` | The module, export and source sha256; the evaluator's path and sha256. |
 | `seeds`, `bounds` | The `Math.random` seed; the time, heap, write, network, process, worker and size bounds the run had. |
 | `stages[]`, `failures[]` | Each stage reached, with its state; each failure as stage, fixture and code. |
@@ -162,11 +162,15 @@ When a run does not complete, `--write` writes `registry/failures/failures-<date
 
 ### Before a stranger's code runs
 
-The loop runs no code from outside this repository's own branches until counsel's seven conditions are recorded here as met. The `gate` job enforces this. A pull request from another repository is not executed, and its check says so. Status on 2026-12-24:
+The loop runs no candidate from outside this repository's own branches until counsel's seven conditions are recorded here as met. The `gate` job enforces this: a pull request from another repository is not executed by the loop, and its check says so.
+
+The loop is not the only workflow. `evaluation.yml` runs this repository's tests on a pull request's own copy of the tree once a maintainer approves the run, with the network open. Pull request #29 keeps a proposal folder's files out of that run (`npm test` names `test/*.test.mjs`) and fails a pull request from another repository that changes the tests, the workflows, `package.json` or `.npmrc`. A maintainer does not approve runs on one that fails that check.
+
+Status on 2026-12-25:
 
 | | Condition | Status |
 | --- | --- | --- |
-| (i) | The founder's signature on the automated contribution agreement | not met; his act |
+| (i) | The founder's signature on the automated contribution agreement | signed 2026-12-24; counted as met here only when counsel confirms the signed text is complete |
 | (ii) | Untrusted job in `pull_request` context, read-only, no secrets, network denied at the network layer, caps, toolchain pinned by digest; receipt written by a separate job that never checks out the submission | built in this workflow except the receipt commit, which waits on (i) |
 | (iii) | Closed-vocabulary receipt, fixed opening sentence, submitter's trailers verbatim, dispute route, one counsel sign-off row on the template | vocabulary and validator built; sentence, trailers, route and sign-off row pending |
 | (iv) | Fixtures declared synthetic; a sandbox row in the processing schedule | fixtures declared synthetic above; schedule row kept outside this repository |

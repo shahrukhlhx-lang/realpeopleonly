@@ -55,6 +55,19 @@ test("the committed receipts match a fresh execution (what CI checks)", { skip: 
   assert.equal(readFileSync(join(first, "receipts", "r0.receipt.md"), "utf8"), renderMarkdown(committed) + "\n");
 });
 
+test("prose beside a proposal does not change its build, a code change does, and a run cannot read the prose", { skip: !NET_DENIED && "needs Node 25+" }, () => {
+  const s = scratch(`import { readFileSync } from "node:fs";
+    export function decide() { return readFileSync(new URL("../NOTES.md", import.meta.url), "utf8") ? "yes" : "no"; }`, undefined, { "NOTES.md": "hidden rule" });
+  try {
+    const before = buildReceipt(s.folder, s.run());
+    assert.ok(before.fixtures[0].decisions.every(d => d.error === "ERR_ACCESS_DENIED"));
+    writeFileSync(join(s.folder, "CRITIQUE-someone.md"), "a critique filed later");
+    assert.equal(buildReceipt(s.folder, s.run()).build.folder_sha256, before.build.folder_sha256);
+    writeFileSync(join(s.folder, "fixtures", "method.mjs"), "export const decide = () => 'yes';");
+    assert.notEqual(buildReceipt(s.folder, s.run()).build.folder_sha256, before.build.folder_sha256);
+  } finally { clean(s); }
+});
+
 test("two executions of the same code and fixtures are identical outside the environment block", () => {
   const run = readManifest(first).runs[0];
   assert.deepEqual(comparable(buildReceipt(first, run)), comparable(buildReceipt(first, run)));
@@ -240,7 +253,5 @@ test("CLI: check mode is clean on the repository, --json is receipts only, usage
   assert.equal(json.schema, "rpo.run-result/1");
   assert.ok(json.receipts.every(r => validateReceipt(r).length === 0));
   for (const args of [["--write", "--check"], ["--nope"], ["proposals/does-not-exist"]]) assert.equal(cli(...args).status, 2, args.join(" "));
-  const scripts = JSON.parse(readFileSync(new URL("package.json", root), "utf8")).scripts;
-  assert.equal(scripts["check:receipts"], "node evaluation/evaluate.mjs --check");
   assert.ok(existsSync(new URL("evaluation/validate-receipts.mjs", root)));
 });

@@ -11,8 +11,6 @@
   "scripts": {
     "test": "node --test",
     "example": "node evaluation/compare.mjs evaluation/fixtures/improvement.json",
-    "check:public": "node scripts/check-public.mjs",
-    "receipts": "node evaluation/evaluate.mjs --write",
-    "check:receipts": "node evaluation/evaluate.mjs --check"
+    "check:public": "node scripts/check-public.mjs"
   }
 }
