@@ -25,7 +25,7 @@
 // failed or a receipt is missing or differs; 2 on usage error or an invalid manifest.
 import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, readlinkSync, realpathSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { builtinModules } from "node:module";
 import { tmpdir } from "node:os";
 import { basename, dirname, join, relative, resolve } from "node:path";
@@ -148,8 +148,9 @@ export const RULES = Object.freeze({
   "E-02": "a file contains a pattern on the E-02 list (evaluation/README.md); the match says nothing about why it is there",
   "E-03": "an import that is not a Node built-in or a relative path inside the folder (dependencies are not installed and carry no licence grant here)",
   "E-04": "the folder or a fixture exceeds the size bounds",
-  "E-05": "a fixture case id, group or label outside the closed vocabulary",
+  "E-05": "a fixture without a list of cases, a case id used twice in one fixture, or a case id, group or label outside the closed vocabulary",
   "E-06": "the runtime cannot deny network access to the child (Node older than 25)",
+  "E-07": "the folder is, or contains, a symbolic link",
 });
 // E-01, an invalid run.json, is refused before any run has a name, so it produces no receipt; the
 // command exits 2 and the pull request check fails, which is its record.
@@ -168,7 +169,7 @@ export const MEASURE_DEFINITIONS = Object.freeze({
   false_rejection: "labelled human cases mapped to criteria_unmet",
 });
 export const NOT_MEASURABLE = ["abandonment", "appeals", "time_and_cost_by_group", "any_interval_or_rate_with_uncertainty"];
-export const FAILURE_REASON = { ERR_ACCESS_DENIED: "constraint_breached", timeout: "constraint_breached", memory: "constraint_breached", "E-02": "constraint_breached", "E-04": "constraint_breached", "E-05": "constraint_breached", "E-06": "constraint_breached", "E-03": "constraint_breached" };
+export const FAILURE_REASON = { ERR_ACCESS_DENIED: "constraint_breached", timeout: "constraint_breached", memory: "constraint_breached", "E-02": "constraint_breached", "E-04": "constraint_breached", "E-05": "constraint_breached", "E-06": "constraint_breached", "E-07": "constraint_breached", "E-03": "constraint_breached" };
 
 // Editors on some systems start a text file with a byte-order mark; it is not part of the text.
 const noBom = text => text.replace(/^\uFEFF/, "");
@@ -177,6 +178,7 @@ const rel = p => relative(REPO_ROOT, p).split("\\").join("/");
 const stable = value => JSON.stringify(value, null, 2) + "\n";
 const isCaseId = v => typeof v === "string" && /^[A-Za-z0-9][A-Za-z0-9_.-]{0,47}$/.test(v);
 const short = h => h.slice(0, 12);
+const isLink = p => !!lstatSync(p, { throwIfNoEntry: false })?.isSymbolicLink();
 
 // Manifest: proposals/<slug>/run.json (rpo.run/1). Every run names a module under the proposal
 // folder, the exported function to call once per case, the fixtures to call it on, the field that
@@ -184,6 +186,7 @@ const short = h => h.slice(0, 12);
 // evaluator outcomes. An optional `claim` names the claim version addressed.
 export function readManifest(dir) {
   const file = join(dir, "run.json");
+  if (isLink(file)) throw new TypeError(`${rel(file)}: must be a file, not a link (E-01)`);
   if (!existsSync(file)) return null;
   let m;
   try { m = JSON.parse(noBom(readFileSync(file, "utf8"))); } catch { throw new TypeError(`${rel(file)}: not valid JSON (E-01)`); }
@@ -210,7 +213,7 @@ export function readManifest(dir) {
       if (!/^[A-Za-z0-9_][A-Za-z0-9_./-]*$/.test(p) || p.split("/").includes("..")) throw new TypeError(`${at}: paths must be relative and inside the proposal folder (E-01)`);
       const abs = resolve(dir, p);
       if (!abs.startsWith(resolve(dir) + "/")) throw new TypeError(`${at}: a path is outside the proposal folder (E-01)`);
-      if (!existsSync(abs)) throw new TypeError(`${at}: "${p}" does not exist (E-01)`);
+      if (!existsSync(abs) || !statSync(abs).isFile()) throw new TypeError(`${at}: "${p}" is not an existing file (E-01)`);
     }
   }
   return m;
@@ -218,12 +221,13 @@ export function readManifest(dir) {
 
 // ------------------------------------------------------------------ admit stage
 
+// Links are listed and never followed.
 function folderFiles(dir) {
   const out = [];
   const walk = d => {
     for (const n of readdirSync(d).sort()) {
       const p = join(d, n);
-      if (statSync(p).isDirectory()) { if (!(d === dir && n === "receipts")) walk(p); }
+      if (lstatSync(p).isDirectory()) { if (p !== join(resolve(dir), "receipts")) walk(p); }
       else out.push(p);
     }
   };
@@ -237,12 +241,18 @@ function folderFiles(dir) {
 // of itself in a document the identity leaves out.
 export const runnableFiles = dir => folderFiles(resolve(dir)).filter(f => !/\.md$/i.test(f));
 
+// A link anywhere, receipts/ and Markdown included, or in place of the folder itself.
+function hasLink(p) {
+  if (isLink(p)) return true;
+  return lstatSync(p).isDirectory() && readdirSync(p).some(n => hasLink(join(p, n)));
+}
+
 // Build identity: sha256 over the sorted (path, sha256) list of the runnable files.
 export function buildIdentity(dir) {
   const base = resolve(dir);
   const files = runnableFiles(base);
-  const lines = files.map(f => `${relative(base, f).split("\\").join("/")} ${sha256(readFileSync(f))}`);
-  return { folder_sha256: sha256(lines.join("\n")), files: files.length, bytes: files.reduce((n, f) => n + statSync(f).size, 0) };
+  const lines = files.map(f => `${relative(base, f).split("\\").join("/")} ${isLink(f) ? `link ${sha256(readlinkSync(f))}` : sha256(readFileSync(f))}`);
+  return { folder_sha256: sha256(lines.join("\n")), files: files.length, bytes: files.reduce((n, f) => n + lstatSync(f).size, 0) };
 }
 
 // The E-02 list. Each `says` is printed word for word in evaluation/README.md, so an author who is
@@ -266,9 +276,12 @@ const IMPORT = /(?:\bimport\s*(?:[\w*{}\s,$]+\s*from\s*)?|\bimport\s*\(\s*|\breq
 
 export function admit(dir, run) {
   const real = resolve(dir);
+  if (hasLink(real)) return { refused: "E-07" };
   const files = folderFiles(real);
+  // Every fixture the manifest names, not only this run's: the copy the method works in holds them all.
+  const named = [run, ...(readManifest(real)?.runs || [])].flatMap(r => r.fixtures.map(f => ({ file: resolve(real, f), label: r.label_field })));
   if (files.reduce((n, f) => n + statSync(f).size, 0) > BOUNDS.max_folder_bytes) return { refused: "E-04" };
-  for (const f of run.fixtures) if (statSync(resolve(real, f)).size > BOUNDS.max_fixture_bytes) return { refused: "E-04" };
+  for (const { file } of named) if (statSync(file).size > BOUNDS.max_fixture_bytes) return { refused: "E-04" };
   for (const f of files) {
     if (!TEXT.test(f)) continue;
     const text = readFileSync(f, "utf8");
@@ -282,12 +295,14 @@ export function admit(dir, run) {
       }
     }
   }
-  for (const f of run.fixtures) {
+  for (const { file, label } of named) {
     let cases;
-    try { cases = readCases(resolve(real, f)); } catch { return { refused: "E-05" }; }
+    try { cases = readCases(file); } catch { return { refused: "E-05" }; }
     if (!Array.isArray(cases)) return { refused: "E-05" };
+    const ids = new Set();
     for (const c of cases) {
-      if (!c || !isCaseId(c.id) || !isLabel(String(c.group)) || !(c[run.label_field] === undefined || isLabel(String(c[run.label_field])))) return { refused: "E-05" };
+      if (!c || !isCaseId(c.id) || ids.has(c.id) || !isLabel(String(c.group)) || !(c[label] === undefined || isLabel(String(c[label])))) return { refused: "E-05" };
+      ids.add(c.id);
     }
   }
   if (Number(process.versions.node.split(".")[0]) < 25) return { refused: "E-06" };
@@ -345,6 +360,7 @@ function stage(dir, run) {
   const copy = realpathSync(mkdtempSync(join(tmpdir(), "rpo-run-")));
   try {
     for (const f of runnableFiles(real)) {
+      if (isLink(f)) continue; // refused at admit; never opened here either
       const to = join(copy, relative(real, f));
       mkdirSync(dirname(to), { recursive: true });
       if (!fixtures.has(f)) { copyFileSync(f, to); continue; }
@@ -487,7 +503,7 @@ export function buildReceipt(dir, run, manifest = readManifest(dir)) {
     proposal: basename(resolve(dir)),
     run: run.name,
     build: buildIdentity(dir),
-    method: { module: run.module, export: run.export, sha256: sha256(readFileSync(resolve(dir, run.module))) },
+    method: { module: run.module, export: run.export, sha256: gate.refused === "E-07" ? null : sha256(readFileSync(resolve(dir, run.module))) },
     evaluator: { path: "evaluation/evaluate.mjs", sha256: evaluatorSha() },
     seeds: [SEED],
     bounds: { ...BOUNDS },
@@ -559,7 +575,7 @@ export function validateReceipt(r) {
   need(only(r.suite, ["id", "version", "frozen"]) && isLabel(r.suite.id) && (r.suite.version === null || /^[0-9]+(\.[0-9]+){0,2}$/.test(r.suite.version)) && typeof r.suite.frozen === "boolean", "suite");
   need(isLabel(r.proposal) && isLabel(r.run), "proposal or run");
   need(only(r.build, ["folder_sha256", "files", "bytes"]) && HEX64.test(r.build.folder_sha256) && int(r.build.files) && int(r.build.bytes), "build");
-  need(only(r.method, ["module", "export", "sha256"]) && PATHLIKE(r.method.module) && /^[A-Za-z_$][A-Za-z0-9_$]{0,63}$/.test(r.method.export) && HEX64.test(r.method.sha256), "method");
+  need(only(r.method, ["module", "export", "sha256"]) && PATHLIKE(r.method.module) && /^[A-Za-z_$][A-Za-z0-9_$]{0,63}$/.test(r.method.export) && (r.method.sha256 === null ? r.state === "refused: E-07" : HEX64.test(r.method.sha256)), "method");
   need(only(r.evaluator, ["path", "sha256"]) && r.evaluator.path === "evaluation/evaluate.mjs" && HEX64.test(r.evaluator.sha256), "evaluator");
   need(Array.isArray(r.seeds) && r.seeds.every(int), "seeds");
   need(only(r.bounds, Object.keys(BOUNDS)) && Object.entries(r.bounds).every(([k, v]) => typeof v === typeof BOUNDS[k]), "bounds");
@@ -608,7 +624,7 @@ export function renderMarkdown(receipt) {
   L.push(`| Submitter's trailers | ${who === null ? "not recorded in this receipt" : [...who.operator.map(v => `\`Operator: ${v}\``), ...who.agent.map(v => `\`Agent: ${v}\``), ...(who.not_repeated ? [`${who.not_repeated} not repeated (not a short plain name, or more than ten)`] : [])].join(", ") || "none in the commits"} |`);
   L.push(`| Suite | \`${receipt.suite.id}\` · version ${receipt.suite.version || "none"} · frozen: ${receipt.suite.frozen ? "yes" : "no"} |`);
   L.push(`| Build | folder sha256 \`${receipt.build.folder_sha256}\` (${receipt.build.files} files, ${receipt.build.bytes} bytes, receipts/ and Markdown excluded) |`);
-  L.push(`| Method | \`${receipt.method.module}\` export \`${receipt.method.export}\` · sha256 \`${receipt.method.sha256}\` |`);
+  L.push(`| Method | \`${receipt.method.module}\` export \`${receipt.method.export}\` · sha256 ${receipt.method.sha256 ? `\`${receipt.method.sha256}\`` : "not read"} |`);
   L.push(`| Evaluator | \`${receipt.evaluator.path}\` · sha256 \`${receipt.evaluator.sha256}\` |`);
   L.push(`| Seeds | ${receipt.seeds.join(", ")} (Math.random in the child) |`);
   const b = receipt.bounds;
@@ -680,7 +696,7 @@ export function renderFailureRow(receipt, receiptRel, date) {
     ["bears_on", receipt.claim ? `\`${receipt.claim}\`; proposal \`${receipt.proposal}\`` : `proposal \`${receipt.proposal}\``],
     ["lineage", `\`${receiptRel}\`, build \`${receipt.build.folder_sha256}\``],
     ["status", "`recorded`"],
-    ["what_failed", `\`proposals/${receipt.proposal}/${receipt.method.module}\` export \`${receipt.method.export}\`, sha256 \`${receipt.method.sha256}\``],
+    ["what_failed", `\`proposals/${receipt.proposal}/${receipt.method.module}\` export \`${receipt.method.export}\`, sha256 ${receipt.method.sha256 ? `\`${receipt.method.sha256}\`` : "not read"}`],
     ["expected", "state `ran` at every stage"],
     ["observed", `state \`${receipt.state}\`; stages ${receipt.stages.map(s => `${s.stage} \`${s.state}\``).join(", ")}; ${receipt.failures.map(f => `${f.stage}${f.fixture ? ` \`${f.fixture}\`` : ""} \`${f.code}\``).join("; ")}`],
     ["conditions", `suite \`${receipt.suite.id}\` (${receipt.suite.frozen ? receipt.suite.version : "not frozen"}); fixtures ${receipt.fixtures.length ? receipt.fixtures.map(f => `\`${f.path}\``).join(", ") : "none completed"}; bounds as in the receipt; evaluator sha256 \`${receipt.evaluator.sha256}\``],
@@ -718,6 +734,10 @@ export function processProposal(dir, mode = "dry", { failuresDir = FAILURES_DIR,
     const shape = validateReceipt(receipt);
     if (shape.length) out.problems.push(`${rel(dir)} run "${run.name}": the receipt fails its own schema: ${shape.join(", ")}`);
     if (receipt.outcome === "failed" && mode !== "check") out.problems.push(`${rel(dir)} run "${run.name}": state ${receipt.state} (${receipt.failures.map(f => f.code).join(", ")})`);
+    if ((mode === "write" || mode === "check") && [dirname(paths.json), paths.json, paths.md].some(isLink)) {
+      out.problems.push(`${rel(dir)} run "${run.name}": receipts/ or a receipt in it is a link; nothing was read or written there (E-07)`);
+      continue;
+    }
     if (mode === "write") {
       mkdirSync(dirname(paths.json), { recursive: true });
       writeFileSync(paths.json, stable(receipt));
