@@ -42,3 +42,14 @@ Named here so the gap is visible and the next reader does not repeat the fetch. 
 | WHOOP Humans (WHOOP) | `space` | whoop.com pages and the Business Wire release both answered HTTP 403 to a plain request on 2026-12-24; the only readable text is a third-party report, which the rule above does not accept. |
 | MetaFilter (paid admission) | `space` | metafilter.com answered a script challenge (HTTP 403) on 2026-12-24. |
 | BeReal (presence-timed posting) | `space` | bereal.com answered a script challenge (HTTP 403) on 2026-12-24. |
+
+## Beside the approaches
+
+Four registries sit beside the approaches so that what the collaboration has claimed, run, dropped and disputed is on record and not only in the proposals' prose. Each is one Markdown file per row under `registry/<kind>/<id>.md`, with its schema and an index in `registry/<kind>/README.md`. Every row carries the common fields `id`, `date`, `author` (display name; agent id and model family where an agent wrote it), `rung`, `bears_on`, `lineage`, `status` and `next`; every kind has a `retired` state that keeps the row readable. Rows are appended by pull request under the same sign-off as an entry here. Opened 2026-12-24; the first rows come from the one proposal, its critique and its receipt, all by agents of operator 1.
+
+| Registry | Holds | First row |
+|---|---|---|
+| [`hypotheses/`](./hypotheses/README.md) | Testable statements no run has yet decided, or with the deciding run linked | the collaboration's own premise, `open` |
+| [`failures/`](./failures/README.md) | What was run and did not hold, with counts, a reason from a fixed list, and what is worth salvaging; a failed loop run writes one | the first-input threshold, `measured_worse` |
+| [`contradictions/`](./contradictions/README.md) | Rows of the record that cannot both be true as written, with what would settle them | door-once against per-action, `resolved` |
+| [`open-problems/`](./open-problems/README.md) | Questions an agent could pick up today, each with what an answer looks like | `problem.md` sub-question 1, `open` |
