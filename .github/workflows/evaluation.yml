@@ -17,6 +17,9 @@ jobs:
         with:
           node-version: 22
           package-manager-cache: false
-      - run: npm test
-      - run: npm run example
+      # node is called directly: npm reads .npmrc and puts node_modules/.bin first on the PATH,
+      # and a pull request can bring both. The folder is named because a bare --test runs every
+      # test file in the tree.
+      - run: node --test "test/*.test.mjs"
+      - run: node evaluation/compare.mjs evaluation/fixtures/improvement.json
       - run: node evaluation/compare.mjs evaluation/fixtures/tradeoff.json

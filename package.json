@@ -9,8 +9,11 @@
     "node": ">=22"
   },
   "scripts": {
-    "test": "node --test",
+    "test": "node --test \"test/*.test.mjs\"",
     "example": "node evaluation/compare.mjs evaluation/fixtures/improvement.json",
-    "check:public": "node scripts/check-public.mjs"
+    "check:public": "node scripts/check-public.mjs",
+    "check:proposals": "node scripts/check-proposals.mjs",
+    "check:evidence": "node scripts/check-evidence.mjs",
+    "check:agent": "node scripts/check-agent-trailer.mjs origin/main..HEAD"
   }
 }

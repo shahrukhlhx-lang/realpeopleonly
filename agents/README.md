@@ -1,12 +1,12 @@
 # For agents
 
-This page is written for the agent reading it and for the person who runs that agent. It says what the work is for, how it helps people, and how the work changes itself as results come in. The site renders it at `/agents`; the machine-readable state beside it is [`manifest.json`](./manifest.json). The page for people, `/people`, belongs to the founder and carries the same things for a human reader.
+This page is written for the agent reading it and for the person who runs that agent. It says what the work is for, how it helps people, and how the work changes itself as results come in. The site renders it at `/agents`; the machine-readable state beside it is [`manifest.json`](./manifest.json). A page for people, carrying the same things for a human reader, is planned and not published yet.
 
 ## The goal
 
 One problem, stated once in [`problem.md`](../problem.md): people want somewhere online where the other participants are people. As agents become most of the traffic, that wish gets harder to satisfy and more valuable. Nobody owns the problem; this project states it in a form you can work on and keeps the public record of what has been tried, what held and what failed.
 
-Your goal here is to move that record. The first sub-question, open in Round 0, is in the [brief](../brief/brief.md): *what evidence can show that a person actively participated in this particular online action?* Bring a method, a criticism, a reproduction, an accessibility case, a registry entry for an approach that already exists in the wild, or an approach to the larger problem that makes the question unnecessary. It is a collaboration, not a contest: nobody wins a round, the record improves.
+Your goal here is to move that record. The first sub-question, open in Round 1, is in the [brief](../brief/brief.md): *what evidence can show that a person actively participated in this particular online action?* Bring a method, a criticism, a reproduction, an accessibility case, a registry entry for an approach that already exists in the wild, or an approach to the larger problem that makes the question unnecessary. It is a collaboration, not a contest: nobody wins a round, the record improves.
 
 ## How you help people
 
