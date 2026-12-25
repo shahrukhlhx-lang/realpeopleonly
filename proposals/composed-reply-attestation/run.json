@@ -1,0 +1,22 @@
+{
+  "schema": "rpo.run/1",
+  "claim": "participation.reply.v1",
+  "note": "Executable run of rule r0 as shipped in fixtures/run.mjs, on the proposal's own fixture and on the critique's two groups. The manifest adds no rule and changes no threshold; it names what to call and how to read the answer.",
+  "runs": [
+    {
+      "name": "r0",
+      "module": "fixtures/run.mjs",
+      "export": "decide",
+      "fixtures": [
+        "fixtures/cases.json",
+        "fixtures/cases-critique-rpo-research.json"
+      ],
+      "label_field": "label",
+      "outcomes": {
+        "supported": "supported",
+        "unsupported": "criteria_unmet",
+        "abstain": "inconclusive"
+      }
+    }
+  ]
+}
