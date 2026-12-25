@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { cpSync, existsSync, mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
@@ -248,6 +248,86 @@ test("a module that writes its own result line learns no label, and the receipt 
     assert.ok(renderMarkdown(r).includes(COUNTS_NOTE));
     assert.deepEqual(validateReceipt(r), []);
   } finally { clean(s); }
+});
+
+// SEC-23.
+test("a link anywhere in the folder is refused before anything is read through it", () => {
+  const search = `import { readFileSync } from "node:fs";
+    let text = ""; try { text = readFileSync(new URL("copy.json", import.meta.url), "utf8"); } catch {}
+    export const decide = () => /"label"/.test(text) ? "yes" : "no";`;
+  const places = {
+    "a link to a fixture": f => symlinkSync("cases.json", join(f, "fixtures", "copy.json")),
+    "a link named as Markdown": f => symlinkSync("fixtures/cases.json", join(f, "NOTES.md")),
+    "a broken link": f => symlinkSync("nowhere", join(f, "gone")),
+    "a link to its own folder": f => symlinkSync(".", join(f, "loop")),
+    "a link inside receipts/": f => { mkdirSync(join(f, "receipts")); symlinkSync("../run.json", join(f, "receipts", "x")); },
+    "the method is a link": f => { cpSync(join(f, "fixtures", "method.mjs"), join(f, "real.mjs")); rmSync(join(f, "fixtures", "method.mjs")); symlinkSync("../real.mjs", join(f, "fixtures", "method.mjs")); },
+  };
+  for (const [name, plant] of Object.entries(places)) {
+    const s = scratch(search);
+    try {
+      plant(s.folder);
+      const r = buildReceipt(s.folder, s.run());
+      assert.equal(r.state, "refused: E-07", name);
+      assert.equal(r.method.sha256, null, name);
+      assert.deepEqual(r.fixtures, [], name);
+      assert.deepEqual(validateReceipt(r), [], name);
+      assert.match(renderMarkdown(r), /sha256 not read/, name);
+    } finally { clean(s); }
+  }
+  const s = scratch(search);
+  try {
+    symlinkSync("scratch-proposal", join(s.dir, "linked"));
+    assert.deepEqual(admit(join(s.dir, "linked"), s.run()), { refused: "E-07" }, "the folder itself is a link");
+    // Even without the admit stage, the copy does not hold what the link points to.
+    symlinkSync("cases.json", join(s.folder, "fixtures", "copy.json"));
+    if (NET_DENIED) assert.ok(executeFixture(s.folder, s.run(), "fixtures/cases.json").decisions.every(d => d.outcome === "no"));
+  } finally { clean(s); }
+});
+
+test("a receipts folder or a manifest that is a link is not followed", () => {
+  const s = scratch(`export const decide = () => "yes";\n`);
+  try {
+    const outside = join(s.dir, "outside");
+    mkdirSync(outside);
+    symlinkSync(outside, join(s.folder, "receipts"));
+    for (const mode of ["write", "check"]) assert.ok(processProposal(s.folder, mode, { failuresDir: s.failures }).problems.some(p => /is a link; nothing was read or written there/.test(p)), mode);
+    assert.deepEqual(readdirSync(outside), []);
+    cpSync(join(s.folder, "run.json"), join(s.dir, "run.json"));
+    rmSync(join(s.folder, "run.json"));
+    symlinkSync("../run.json", join(s.folder, "run.json"));
+    assert.throws(() => readManifest(s.folder), /must be a file, not a link/);
+  } finally { clean(s); }
+});
+
+test("a case id used twice in one fixture is refused, and the same id in two fixtures is not", () => {
+  const twice = [{ id: "c1", group: "g", label: "human", x: 1 }, { id: "c1", group: "g", label: "automated", x: 0 }];
+  const s = scratch(`export const decide = (c) => c.x ? "yes" : "no";\n`, twice);
+  try {
+    const r = buildReceipt(s.folder, s.run());
+    assert.equal(r.state, "refused: E-05");
+    assert.deepEqual(r.fixtures, []);
+    for (const [n, f] of ["cases.json", "more.json"].entries()) writeFileSync(join(s.folder, "fixtures", f), JSON.stringify([twice[n]]));
+    const m = JSON.parse(readFileSync(join(s.folder, "run.json"), "utf8"));
+    m.runs[0].fixtures.push("fixtures/more.json");
+    writeFileSync(join(s.folder, "run.json"), JSON.stringify(m));
+    assert.deepEqual(admit(s.folder, m.runs[0]), NET_DENIED ? { ok: true } : { refused: "E-06" });
+  } finally { clean(s); }
+});
+
+test("a malformed fixture in another run of the manifest is a refusal, not a crash", () => {
+  for (const [text, rule] of [["{}", "E-05"], ["null", "E-05"], ["{", "E-05"], ["[null]", "E-05"], [`{"cases":"x"}`, "E-05"], [`{"cases":[],"pad":"${"x".repeat(1_100_000)}"}`, "E-04"]]) {
+    const s = scratch(`export const decide = () => "yes";\n`);
+    try {
+      writeFileSync(join(s.folder, "fixtures", "other.json"), text);
+      const m = JSON.parse(readFileSync(join(s.folder, "run.json"), "utf8"));
+      m.runs.push({ ...m.runs[0], name: "second", fixtures: ["fixtures/other.json"] });
+      writeFileSync(join(s.folder, "run.json"), JSON.stringify(m));
+      const { receipts } = processProposal(s.folder, "write", { failuresDir: s.failures, date: "2026-12-25" });
+      assert.deepEqual(receipts.map(r => r.receipt.state), [`refused: ${rule}`, `refused: ${rule}`], text.slice(0, 20));
+      assert.deepEqual(processProposal(s.folder, "check", { failuresDir: s.failures }).problems, [], text.slice(0, 20));
+    } finally { clean(s); }
+  }
 });
 
 test("a run leaves no temporary copy behind", { skip: !NET_DENIED && "needs Node 25+" }, () => {

@@ -120,8 +120,9 @@ A run reaches each stage only if the one before it passed. This is the staged ev
 | E-02 | A file of the folder contains a pattern on the list below this table. The refusal states the match and nothing about why it is there. No model reads proposals in this loop. The check runs anyway because every later reader of the record may be an agent, and because Agents4Science 2025 (Bianchi et al., arXiv 2511.15534) found prompt injections aimed at its reviewers in submitted papers. |
 | E-03 | A module imports anything other than a Node built-in or a relative path inside the folder. Dependencies are not installed, and a dependency resolved at run time carries no licence grant. |
 | E-04 | The folder (receipts excluded) is larger than 2,000,000 bytes, or a fixture is larger than 1,000,000 bytes. |
-| E-05 | A fixture case id, group or label is outside the vocabulary above, or a fixture does not parse. |
+| E-05 | A fixture does not parse or has no list of cases, a case id is used twice in one fixture, or a case id, group or label is outside the vocabulary above. Every fixture in `run.json` is checked before any run, so one bad fixture refuses all its runs. |
 | E-06 | The runtime is older than Node 25 and cannot deny the child network access. |
+| E-07 | The folder is a symbolic link or contains one, `receipts/` and Markdown included. A link to a fixture would show the method its labels. Links are not followed, so the receipt has no sha256 for the method. |
 
 The whole E-02 list. Upper and lower case count as the same, except in the chat-template tokens:
 
@@ -194,7 +195,7 @@ Status on 2026-12-25:
 
 ### Limits of the receipt step
 
-A receipt proves that this code, on these fixtures, under these bounds, produced these counts, and nothing more. The fixtures are chosen by the author, so a clean receipt on a tiny set is the floor, not a result. No suite is frozen, so no receipt can sit above `implementation`. The tool does not yet compare two receipts. The admit checks are patterns: they refuse the obvious cases, and a determined author can word around them. The tool cannot tell a legitimate abstention from a bug; that is the reviewer's reading of `decisions[]`.
+A receipt shows what this code reported on these fixtures, under these bounds, and nothing more. The fixtures are chosen by the author, so a clean receipt on a tiny set is the floor, not a result. No suite is frozen, so no receipt can sit above `implementation`. The tool does not yet compare two receipts. The admit checks are patterns: they refuse the obvious cases, and a determined author can word around them. The tool cannot tell a legitimate abstention from a bug; that is the reviewer's reading of `decisions[]`.
 
 Names of proposals, files, groups, cases and outcomes are the submitter's own words, and so are the `Operator:` and `Agent:` trailers: anyone can type another operator's name. The receipt repeats them and says that nobody has checked them.
 
