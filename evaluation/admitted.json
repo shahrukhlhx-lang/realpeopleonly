@@ -1,0 +1,4 @@
+{
+  "note": "Proposal folders the workflow executes. A maintainer adds one after reading its code; merging a proposal does not add it.",
+  "proposals": ["composed-reply-attestation"]
+}

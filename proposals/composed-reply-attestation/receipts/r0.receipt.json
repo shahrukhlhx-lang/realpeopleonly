@@ -1,6 +1,6 @@
 {
   "schema": "rpo.receipt/2",
-  "opening": "This is the record of one run of proposal build b18d7b19fb9f against suite proposal-fixtures (not frozen) by evaluator 410d85c6cddd; it states what that run produced and nothing about fitness, enablement, or the person who submitted it.",
+  "opening": "This is the record of one run of proposal build b18d7b19fb9f against suite proposal-fixtures (not frozen) by evaluator fa69e481a803; it states what that run produced and nothing about fitness, enablement, or the person who submitted it.",
   "state": "ran",
   "outcome": "completed",
   "claim": "participation.reply.v1",
@@ -23,7 +23,7 @@
   },
   "evaluator": {
     "path": "evaluation/evaluate.mjs",
-    "sha256": "410d85c6cdddcbebaea220d32fc6528af52caba926004262eb437b2149e3976d"
+    "sha256": "fa69e481a803da0a12733f8985cec81cc806bfb2f690edfc60bff61d6e35889a"
   },
   "seeds": [
     20261224
@@ -427,13 +427,13 @@
     "independent_of_the_proposal": false,
     "counts_toward_step_2": false
   },
-  "dispute_route": null,
+  "dispute_route": "https://github.com/shahrukhlhx-lang/realpeopleonly/blob/main/docs/release-policy.md",
   "environment": {
     "node": "v26.3.0",
     "platform": "darwin",
     "network_namespace": false,
-    "repository_commit": "1397e68f1bfa14be6285e5742ede7fc8d81d8d0d",
+    "repository_commit": "4155ba8114e85e39742a76e3d675db80f22607c3",
     "ci": false,
-    "generated_at": "2026-12-25T03:46:03.122Z"
+    "generated_at": "2026-12-25T03:49:53.327Z"
   }
 }

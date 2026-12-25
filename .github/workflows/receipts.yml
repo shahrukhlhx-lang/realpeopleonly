@@ -3,7 +3,7 @@ name: Proposal receipts (executed in the sandbox)
 # suite) and the result is compared with the receipt committed beside the proposal. A missing or
 # stale receipt, or a failed receipt without its failure row (REG-10), fails the run.
 #
-# Two jobs, split by trust (the closed-loop design; counsel's condition (ii) in evaluation/README.md):
+# Two jobs, split by trust (the closed-loop design; condition (ii) in evaluation/README.md):
 #   run      checks out the revision, executes it inside a container with no network interface,
 #            a read-only root, no capabilities, an unprivileged user and memory/CPU/process caps,
 #            and Node's permission model inside that; uploads the fresh receipts as an artifact.
@@ -11,7 +11,7 @@ name: Proposal receipts (executed in the sandbox)
 #            artifact as hostile data with evaluation/validate-receipts.mjs from there. Staging
 #            mode: it renders into the job summary only; nothing is committed or published.
 #
-# NO STRANGER'S CODE RUNS YET (counsel's seven conditions). Until
+# NO STRANGER'S CODE RUNS YET (the project's own seven conditions). Until
 # evaluation/README.md § Before a stranger's code runs records all seven as met, the run job
 # executes only on pushes to main and on pull requests from this repository's own branches. A pull
 # request from any other repository is not executed: the gate job says so and nothing else runs.

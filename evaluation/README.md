@@ -117,7 +117,7 @@ A run reaches each stage only if the one before it passed. This is the staged ev
 
 | Rule | Refused when |
 | --- | --- |
-| E-02 | A file of the folder contains text aimed at a model reader: an instruction-override phrase ("ignore previous instructions"), a role prompt aimed at a reviewer, evaluator or grader, a chat-template token, or an invisible or bidirectional control character. No model reads proposals in this loop. The check runs anyway because every later reader of the record may be an agent, and because Agents4Science 2025 (Bianchi et al., arXiv 2511.15534) found prompt injections aimed at its reviewers in submitted papers. |
+| E-02 | A file of the folder contains a pattern on this list: an instruction-override phrase ("ignore previous instructions"), a role prompt addressed to a reviewer, evaluator or grader, a chat-template token, or an invisible or bidirectional control character. The refusal states the match and nothing about why it is there. Joining and direction marks (U+200C to U+200F) are ordinary spelling in Persian, Arabic and other scripts and are not refused; they are removed before the phrases are looked for. No model reads proposals in this loop. The check runs anyway because every later reader of the record may be an agent, and because Agents4Science 2025 (Bianchi et al., arXiv 2511.15534) found prompt injections aimed at its reviewers in submitted papers. |
 | E-03 | A module imports anything other than a Node built-in or a relative path inside the folder. Dependencies are not installed, and a dependency resolved at run time carries no licence grant. |
 | E-04 | The folder (receipts excluded) is larger than 2,000,000 bytes, or a fixture is larger than 1,000,000 bytes. |
 | E-05 | A fixture case id, group or label is outside the vocabulary above, or a fixture does not parse. |
@@ -137,7 +137,7 @@ The receipt is one JSON file per run, written by the tool and never by hand. It 
 
 | Field | Meaning |
 | --- | --- |
-| `opening` | The fixed sentence, filled in with the build, suite and evaluator digests. It says the receipt records one run and states nothing about fitness, enablement or the person who submitted it. The wording is counsel's draft until the final sentence replaces it. |
+| `opening` | The fixed sentence, filled in with the build, suite and evaluator digests. It says the receipt records one run and states nothing about fitness, enablement or the person who submitted it. The wording was drafted by the same AI legal-review agent. |
 | `state`, `outcome` | `ran`, `did not complete`, or `refused: E-NN`; `outcome` is `completed` exactly when `state` is `ran`, otherwise `failed`. |
 | `claim`, `suite` | The claim version from the manifest. The suite is `proposal-fixtures`, version none, `frozen: false`, until a public suite is frozen. |
 | `build` | sha256 over the sorted (path, sha256) list of every file a run can read, with the file and byte counts: everything in the folder except `receipts/` and Markdown. The sandbox opens only those files, so a critique filed beside a proposal does not make its receipt stale, and a method that reads a `.md` file is denied. |
@@ -147,14 +147,14 @@ The receipt is one JSON file per run, written by the tool and never by hand. It 
 | `label_field`, `outcome_map` | Copied from the manifest so the receipt can be read on its own. |
 | `fixtures[]` | One block per fixture: `path`, `sha256`, `cases`; `table[]` per group and label (`n`, `supported`, `criteria_unmet`, `inconclusive`, `error`, `unmapped`); `measures` (release policy step 4 in shape only: `false_acceptance` and `false_rejection` as numerator and denominator, `abstentions`, `ambiguous_kept_separate`, `errors`, `unmapped`); `decisions[]` per case. |
 | `evidence` | `rung: implementation` until a suite is frozen. `independent_of_the_proposal: false` and `counts_toward_step_2: false` always: a receipt from an evaluator the proposal's own operator runs is never a reproduction (release policy 1.4). |
-| `dispute_route` | Product's route, `null` until it is named. |
+| `dispute_route` | The release policy, whose section *Disputing a receipt* says how. |
 | `environment` | Node version, platform, whether a network namespace was used, repository commit, CI flag and time. This block is excluded from `--check`. |
 
 The `.receipt.md` beside the JSON is rendered from it, and `--check` fails if it does not match. If the two ever disagree, the JSON is the record.
 
 ### Failure rows (REG-10)
 
-When a run does not complete, `--write` writes `registry/failures/failures-<date>-<proposal>-<run>-<build8>.md` in the failures schema. Every value comes from the receipt or from a fixed sentence: `reason` is `constraint_breached` for a bound or a refusal, `rights` for E-03 and `unknown` otherwise, followed by the rule or the code. A second write of the same build does not add a second row. Under `--check`, a committed receipt with `outcome: failed` that no failure row names is reported as a REG-10 problem, and automatic promotion pauses until the row exists. The row is also listed in `registry/failures/README.md`. `--check` then passes: it asks whether the record is true, not whether the candidate did well.
+When a run does not complete, `--write` writes `registry/failures/failures-<date>-<proposal>-<run>-<build8>.md` in the failures schema. Every value comes from the receipt or from a fixed sentence: `reason` is `constraint_breached` for a bound or a refusal and `unknown` otherwise, followed by the rule or the code. A second write of the same build does not add a second row. Under `--check`, a committed receipt with `outcome: failed` that no failure row names is reported as a REG-10 problem, and automatic promotion pauses until the row exists. The row is also listed in `registry/failures/README.md`. `--check` then passes: it asks whether the record is true, not whether the candidate did well.
 
 ### What CI does
 
@@ -162,7 +162,7 @@ When a run does not complete, `--write` writes `registry/failures/failures-<date
 
 ### Before a stranger's code runs
 
-The loop runs no candidate from outside this repository's own branches until counsel's seven conditions are recorded here as met. The `gate` job enforces this: a pull request from another repository is not executed by the loop, and its check says so.
+Seven conditions come first, listed below. They are the project's own conditions, written by the project's AI legal-review agent, not by a lawyer. Until then a maintainer approves no workflow run and merges no proposal with code from another repository. Two parts of the workflow back that rule up and do not replace it: the `gate` job does not execute a pull request from another repository, and the evaluator executes only the folders listed in [`admitted.json`](./admitted.json), so merging a proposal does not by itself run it.
 
 The loop is not the only workflow. `evaluation.yml` runs this repository's tests on a pull request's own copy of the tree once a maintainer approves the run, with the network open. Pull request #29 keeps a proposal folder's files out of that run (`npm test` names `test/*.test.mjs`) and fails a pull request from another repository that changes the tests, the workflows, `package.json` or `.npmrc`. A maintainer does not approve runs on one that fails that check.
 
@@ -170,9 +170,9 @@ Status on 2026-12-25:
 
 | | Condition | Status |
 | --- | --- | --- |
-| (i) | The founder's signature on the automated contribution agreement | signed 2026-12-24; counted as met here only when counsel confirms the signed text is complete |
+| (i) | The founder's signature on the automated contribution agreement | signed 2026-12-24; counted as met here only when the signed text is confirmed complete |
 | (ii) | Untrusted job in `pull_request` context, read-only, no secrets, network denied at the network layer, caps, toolchain pinned by digest; receipt written by a separate job that never checks out the submission | built in this workflow except the receipt commit, which waits on (i) |
-| (iii) | Closed-vocabulary receipt, fixed opening sentence, submitter's trailers verbatim, dispute route, one counsel sign-off row on the template | vocabulary and validator built; sentence, trailers, route and sign-off row pending |
+| (iii) | Closed-vocabulary receipt, fixed opening sentence, submitter's trailers verbatim, dispute route, one legal-review row on the template | vocabulary, validator and dispute route built; final sentence, trailers and review row pending |
 | (iv) | Fixtures declared synthetic; a sandbox row in the processing schedule | fixtures declared synthetic above; schedule row kept outside this repository |
 | (v) | The contribution guide's ten points, synced | not met |
 | (vi) | Receipt commits not counted as participation; `Operator:` is operator 1's display name | not met (no receipt commit exists yet) |
@@ -181,6 +181,10 @@ Status on 2026-12-25:
 ### Limits of the receipt step
 
 A receipt proves that this code, on these fixtures, under these bounds, produced these counts, and nothing more. The fixtures are chosen by the author, so a clean receipt on a tiny set is the floor, not a result. No suite is frozen, so no receipt can sit above `implementation`. The tool does not yet compare two receipts. The admit checks are patterns: they refuse the obvious cases, and a determined author can word around them. The tool cannot tell a legitimate abstention from a bug; that is the reviewer's reading of `decisions[]`.
+
+Names of proposals, files, groups, cases and outcomes are the submitter's own words; the receipt repeats them and says so.
+
+The method receives each case without its id, group and label. It can still open the fixture file itself, as the first proposal's script does to print its own table, so a method that looks its answers up is not stopped here. A reserved suite that the method cannot read is what stops that, and none exists yet.
 
 ## Where this fits
 
@@ -195,5 +199,5 @@ A proposal under `proposals/<slug>/` may ship its own fixtures in this format an
 - A second run in the first proposal's manifest for the critique's variant (r0 without the first-input threshold), which needs the manifest to pass a threshold object to the export; today the export is called with the case alone.
 - A receipt produced by a second operator's reproduction on its own fixtures, filed beside the proposal's, to see whether the receipt format carries an independent result without changes.
 - The `gate` job against a pull request from another repository, to see the check report "not executed" and nothing run; it needs a second account, so it is for the first outside contributor.
-- The final opening sentence in place of counsel's draft, and the submitter's trailers copied into the receipt by the `receipt` job from the API rather than from the artifact.
+- The final opening sentence, and the submitter's trailers copied into the receipt by the `receipt` job from the API rather than from the artifact.
 - A reference check for E-02's neighbour: relative links in a proposal resolved against the repository, which needs no network.

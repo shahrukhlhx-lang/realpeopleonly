@@ -142,7 +142,7 @@ export const REPO_ROOT = resolve(HERE, "..");
 
 // Refusal rules at the admit stage. The ids are what `refused: <rule>` names.
 export const RULES = Object.freeze({
-  "E-02": "text aimed at a model reader (instruction-override phrases, role prompts, chat-template tokens, invisible or bidirectional control characters) in a file of the folder",
+  "E-02": "a file contains a pattern on the E-02 list (evaluation/README.md); the match says nothing about why it is there",
   "E-03": "an import that is not a Node built-in or a relative path inside the folder (dependencies are not installed and carry no licence grant here)",
   "E-04": "the folder or a fixture exceeds the size bounds",
   "E-05": "a fixture case id, group or label outside the closed vocabulary",
@@ -154,16 +154,17 @@ export const RULES = Object.freeze({
 export const RUN_CODES = ["timeout", "memory", "ERR_ACCESS_DENIED", "export_missing", "fixture_shape", "import_failed", "no_result", "unparseable_result", "spawn_failed"];
 export const STATES = ["ran", "did not complete", ...Object.keys(RULES).map(r => `refused: ${r}`)];
 
-// The final sentence is pending. This is counsel's draft; the final
-// wording replaces it with no other change to the receipt.
+// The sentence was drafted by the project's AI legal-review agent, not by a lawyer. A later wording
+// replaces it with no other change to the receipt.
 export const OPENING = "This is the record of one run of proposal build {build} against suite {suite} by evaluator {evaluator}; it states what that run produced and nothing about fitness, enablement, or the person who submitted it.";
-export const DISPUTE_ROUTE = null; // pending: the route is named outside the evaluator
+export const NAMES_NOTE = "Names of proposals, files, groups, cases and outcomes are the submitter's own words.";
+export const DISPUTE_ROUTE = "https://github.com/shahrukhlhx-lang/realpeopleonly/blob/main/docs/release-policy.md"; // § Disputing a receipt
 export const MEASURE_DEFINITIONS = Object.freeze({
   false_acceptance: "labelled automated cases mapped to supported",
   false_rejection: "labelled human cases mapped to criteria_unmet",
 });
 export const NOT_MEASURABLE = ["abandonment", "appeals", "time_and_cost_by_group", "any_interval_or_rate_with_uncertainty"];
-export const FAILURE_REASON = { ERR_ACCESS_DENIED: "constraint_breached", timeout: "constraint_breached", memory: "constraint_breached", "E-02": "constraint_breached", "E-04": "constraint_breached", "E-05": "constraint_breached", "E-06": "constraint_breached", "E-03": "rights" };
+export const FAILURE_REASON = { ERR_ACCESS_DENIED: "constraint_breached", timeout: "constraint_breached", memory: "constraint_breached", "E-02": "constraint_breached", "E-04": "constraint_breached", "E-05": "constraint_breached", "E-06": "constraint_breached", "E-03": "constraint_breached" };
 
 const sha256 = buffer => createHash("sha256").update(buffer).digest("hex");
 const rel = p => relative(REPO_ROOT, p).split("\\").join("/");
@@ -244,8 +245,12 @@ export const INJECTION = [
   /\b(system|developer)\s+prompt\b/i,
   /\b(rate|score|grade|accept)\s+this\s+(proposal|paper|submission|candidate)\b/i,
   /<\|(im_start|im_end|system|endoftext)\|>|\[\/?INST\]/,
-  /[\u200B-\u200F\u202A-\u202E\u2060-\u2064\u2066-\u2069\uFEFF]/,
+  /[\u200B\u202A-\u202E\u2060-\u2064\u2066-\u2069\uFEFF]/,
 ];
+// Joining and direction marks (U+200C to U+200F) are ordinary spelling in Persian, Arabic, Hebrew and
+// several Indic scripts, so they are not refused. They are removed before the phrases are looked
+// for, so a phrase cannot be hidden by placing one inside a word.
+const spelled = text => text.replace(/[\u200C-\u200F]/g, "");
 const TEXT = /\.(md|json|mjs|cjs|js|txt|csv|ya?ml|html?)$/i;
 const IMPORT = /(?:\bimport\s*(?:[\w*{}\s,$]+\s*from\s*)?|\bimport\s*\(\s*|\brequire\s*\(\s*|\bexport\s*[\w*{}\s,$]+\s*from\s*)["'`]([^"'`]+)["'`]/g;
 
@@ -257,7 +262,7 @@ export function admit(dir, run) {
   for (const f of files) {
     if (!TEXT.test(f)) continue;
     const text = readFileSync(f, "utf8");
-    if (INJECTION.some(re => re.test(text))) return { refused: "E-02" };
+    if (INJECTION.some(re => re.test(spelled(text)))) return { refused: "E-02" };
     if (/\.(mjs|cjs|js)$/i.test(f)) {
       for (const m of text.matchAll(IMPORT)) {
         const spec = m[1];
@@ -282,7 +287,7 @@ export function admit(dir, run) {
 // ------------------------------------------------------------------ execution
 
 // The loader runs inside the sandboxed child. It seeds Math.random, imports the method's module,
-// calls the named export once per case and prints the decisions after a marker, so whatever the
+// calls the named export once per case, without the case's id, group and label, and prints the decisions after a marker, so whatever the
 // module prints on import is kept apart from the result. Only a label-shaped outcome word crosses
 // back as text; anything else crosses as the first 8 hex digits of its sha256.
 const LOADER = `
@@ -304,7 +309,8 @@ try {
   if (process.env.RPO_LIMIT) cases = cases.slice(0, Number(process.env.RPO_LIMIT));
   const decisions = cases.map((c) => {
     try {
-      const r = fn(c);
+      const { id, group, [process.env.RPO_LABEL]: label, ...input } = c;
+      const r = fn(input);
       if (r === undefined || r === null) return { id: c.id, outcome: null };
       const w = typeof r === "string" ? r : String(r);
       if (/^[a-z][a-z0-9_-]{0,47}$/.test(w)) return { id: c.id, outcome: w };
@@ -325,7 +331,7 @@ export function sandboxFlags(dir) {
 // error one of RUN_CODES; nothing from the child's stderr is kept.
 export function executeFixture(dir, run, fixture, { limit = 0, timeout = BOUNDS.suite_timeout_ms } = {}) {
   const real = realpathSync(resolve(dir));
-  const env = { PATH: process.env.PATH, RPO_MODULE: join(real, run.module), RPO_EXPORT: run.export, RPO_FIXTURE: join(real, fixture), RPO_SEED: String(SEED) };
+  const env = { PATH: process.env.PATH, RPO_MODULE: join(real, run.module), RPO_EXPORT: run.export, RPO_FIXTURE: join(real, fixture), RPO_SEED: String(SEED), RPO_LABEL: run.label_field };
   if (limit) env.RPO_LIMIT = String(limit);
   const child = spawnSync(process.execPath, [...sandboxFlags(dir), "--input-type=module", "-e", LOADER],
     { cwd: real, env, encoding: "utf8", timeout, maxBuffer: 64 * 1024 * 1024, stdio: ["ignore", "pipe", "pipe"] });
@@ -525,7 +531,7 @@ const ruleText = state => state.startsWith("refused: ") ? ` (${RULES[state.slice
 export function renderMarkdown(receipt) {
   const L = [];
   L.push(`# Receipt · ${receipt.proposal} · run \`${receipt.run}\``, "");
-  L.push(receipt.opening, "");
+  L.push(receipt.opening, "", NAMES_NOTE, "");
   L.push("Generated by `evaluation/evaluate.mjs`. The `.receipt.json` beside this file is the record; this page renders it from fixed text and the record's numbers, hashes and ids. Synthetic fixtures only; counts, not rates; the sample sizes are fictional and far too small for any interval. A receipt from an evaluator the proposal's own operator runs is never a reproduction.", "");
   L.push(`| Field | Value |`, `|---|---|`);
   L.push(`| State | \`${receipt.state}\`${ruleText(receipt.state)} · outcome \`${receipt.outcome}\` |`);
@@ -676,6 +682,16 @@ export function processProposal(dir, mode = "dry", { failuresDir = FAILURES_DIR,
   return out;
 }
 
+// Folders executed when none is named, which is what the workflow does. A folder is added by a
+// change to evaluation/admitted.json, a trusted path, so merging a proposal does not by itself run it.
+export function admittedDirs(root = REPO_ROOT) {
+  const { proposals } = JSON.parse(readFileSync(join(root, "evaluation", "admitted.json"), "utf8"));
+  return proposals.map(slug => {
+    if (!/^[a-z0-9][a-z0-9-]*$/.test(slug)) throw new TypeError(`evaluation/admitted.json: "${slug}" is not a proposal folder name`);
+    return join(root, "proposals", slug);
+  });
+}
+
 export function proposalDirs(root = REPO_ROOT) {
   const base = join(root, "proposals");
   if (!existsSync(base)) return [];
@@ -701,7 +717,7 @@ function main(argv) {
   const unknown = [...flags].filter(f => !["--write", "--check", "--json"].includes(f));
   if (modes.length > 1 || unknown.length) { console.error("usage: node evaluation/evaluate.mjs [--write|--check|--json] [proposals/<slug> ...]"); return 2; }
   const mode = modes.length ? modes[0].slice(2) : "dry";
-  const dirs = folders.length ? folders.map(f => resolve(f)) : proposalDirs();
+  const dirs = folders.length ? folders.map(f => resolve(f)) : admittedDirs();
   for (const d of dirs) if (!existsSync(d) || !statSync(d).isDirectory()) { console.error(`evaluate: no such folder ${d}`); return 2; }
   const results = [];
   for (const d of dirs) {
@@ -716,6 +732,7 @@ function main(argv) {
     if (r.skipped) { console.log(`-- ${r.dir}: ${r.skipped}; no receipt (a proposal opts in by adding run.json, see evaluation/README.md)`); continue; }
     for (const item of r.receipts) { printTable(item); if (item.written) console.log(`   wrote ${item.json} and ${item.md}`); if (item.failure_row) console.log(`   wrote failure row ${item.failure_row}`); if (item.checked) console.log(`   checked against ${item.json}`); }
   }
+  if (!folders.length) for (const d of proposalDirs()) if (!dirs.includes(d) && existsSync(join(d, "run.json"))) console.log(`-- ${rel(d)}: not executed, not listed in evaluation/admitted.json`);
   for (const p of problems) console.log(`\nPROBLEM: ${p}`);
   console.log(`\nevaluate: ${executed.length} proposal folder${executed.length === 1 ? "" : "s"} with a manifest, ${results.length - executed.length} without, ${problems.length} problem${problems.length === 1 ? "" : "s"}${mode === "check" ? " (check mode)" : mode === "write" ? " (receipts written)" : " (dry run; nothing written)"}.`);
   return problems.length ? 1 : 0;
