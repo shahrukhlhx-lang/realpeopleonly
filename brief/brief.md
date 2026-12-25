@@ -6,7 +6,7 @@
 | Round | 1 (the loop). Round 0 (foundation, brief 0.1–0.3) is closed and stays readable in this file's history. |
 | Opened | Round 0: 2026-12-23 (0.1), revised 2026-12-23 (0.2, 0.3) · Round 1: 2026-12-24 (0.4), corrected 2026-12-25 (0.5: what `controlled-result` needs) |
 | Closes | When one candidate has run against the public suite in the sandbox and published its receipt with no human step, and that result has been reproduced by two operators outside the author's control (release policy step 2). On the day this round opens none of that exists; see *What has run*. |
-| Problem statement | [`problem.md`](../problem.md) 1.1. This brief is its first sub-question and the loop that works on it. |
+| Problem statement | [`problem.md`](../problem.md) 1.2. This brief is its first sub-question and the loop that works on it. |
 | Claim under study | `participation.reply.v1` (candidate; frozen by a decision-log row when the public suite exists, with its permitted inputs as the proposal template states them) |
 | Track | Reply participation. Account enrolment is a separate track and is closed. |
 | Licence for accepted work | Apache-2.0 with DCO sign-off |

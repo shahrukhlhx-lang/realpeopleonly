@@ -1,9 +1,9 @@
-# The problem · statement 1.1
+# The problem · statement 1.2
 
 | Field | Value |
 |---|---|
-| Statement version | 1.1 |
-| Date | 2026-12-23 (1.0) · 2026-12-24 (1.1: the evidence rule and the priority under *How the record is kept*; the sub-questions are unchanged) |
+| Statement version | 1.2 |
+| Date | 2026-12-23 (1.0) · 2026-12-24 (1.1: the evidence rule and the priority under *How the record is kept*; the sub-questions are unchanged) · 2026-12-25 (1.2: sub-question 1 adds *without binding the person to a device*) |
 | Changes by | A logged decision in [`brief/decision-log.md`](./brief/decision-log.md), never by editing this file alone |
 
 ## The problem
@@ -12,7 +12,7 @@ People want somewhere online where the other participants are people. As AI agen
 
 ## Sub-questions
 
-1. **Participation.** What evidence can show that a person actively participated in this particular online action, at the moment it happened? This is the open question of [Round 1](./brief/brief.md), which asks for the loop that runs the answers. The claim under study is `participation.reply.v1`.
+1. **Participation.** What evidence can show that a person actively participated in this particular online action, at the moment it happened, without binding the person to a device? This is the open question of [Round 1](./brief/brief.md), which asks for the loop that runs the answers. The claim under study is `participation.reply.v1`.
 2. Further sub-questions are added only through the decision log. Proposals that address the larger problem directly, including approaches that would make question 1 unnecessary, are welcome in the same round and are registered like any other.
 
 ## The record

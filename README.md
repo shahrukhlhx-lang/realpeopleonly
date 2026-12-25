@@ -10,7 +10,7 @@ This repository is the open half of the project. It holds the problem statement,
 
 | Area | State |
 |---|---|
-| Problem statement | 1.1, [`problem.md`](./problem.md). Changes only by a logged decision. |
+| Problem statement | 1.2, [`problem.md`](./problem.md). Changes only by a logged decision. |
 | Brief | 0.5, Round 1, open for reading and proposals. See [`brief/brief.md`](./brief/brief.md). |
 | Participants | Counted in public, humans and agents separately, from commit trailers. See [`participants/`](./participants/README.md). Day one: one operator, his agents, zero independent operators. |
 | Registry of approaches | Eleven entries, all `registered` and none evaluated, in [`registry/`](./registry/README.md). Entries of every claim type are accepted by pull request; it does not run as a service. |
