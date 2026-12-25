@@ -1,8 +1,9 @@
-# The judging code: the gates, the evaluator, the checks and their tests. A change here is reviewed
-# by the repository owner before it merges. The same list is in .github/workflows/trusted-paths.yml.
+# The judging code: the gates, the evaluator, the checks and their tests. This file names who
+# answers for them; it does not by itself hold a merge. The same list is in .github/workflows/trusted-paths.yml.
 /.github/            @shahrukhlhx-lang
 /evaluation/         @shahrukhlhx-lang
 /scripts/            @shahrukhlhx-lang
 /test/               @shahrukhlhx-lang
 /package.json        @shahrukhlhx-lang
+/.npmrc              @shahrukhlhx-lang
 /PUBLIC_ALLOWLIST    @shahrukhlhx-lang

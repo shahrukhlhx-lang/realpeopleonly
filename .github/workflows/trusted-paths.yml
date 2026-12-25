@@ -3,7 +3,7 @@ name: Trusted paths (who may change the judging code)
 # another repository could rewrite the gate, the sign-off check, the evaluator or the tests and
 # make every check green. This workflow runs from the BASE repository's copy (pull_request_target)
 # and never checks out, builds or runs anything from the pull request: it reads only the list of
-# changed file names from the API. It fails when a pull request from another repository changes a
+# changed file names, old and new, from the API. It fails when a pull request from another repository changes a
 # trusted path. A pull request from this repository's own branches passes; those branches are
 # written only by people with push access.
 #
@@ -28,8 +28,16 @@ jobs:
           SAME_REPO: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
         run: |
           set -eu
-          files="$(gh api --paginate "repos/$REPO/pulls/$PR/files" --jq '.[].filename')"
-          hits="$(printf '%s\n' "$files" | grep -E '^(\.github/|evaluation/|scripts/|test/|package\.json$|package-lock\.json$|PUBLIC_ALLOWLIST$)' || true)"
+          # One line per changed file, old name included, so moving a trusted file out of its folder counts.
+          list="$(gh api --paginate "repos/$REPO/pulls/$PR/files" --jq '.[] | [.filename, (.previous_filename // "")] | @tsv')"
+          # The API lists at most 3,000 files. A list that is not the whole change cannot be judged.
+          total="$(gh api "repos/$REPO/pulls/$PR" --jq '.changed_files')"
+          listed="$(printf '%s' "$list" | grep -c '' || true)"
+          if [ "$total" -ge 3000 ] || [ "$listed" -ne "$total" ]; then
+            echo "The API listed $listed of $total changed files, so this pull request cannot be judged." >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          hits="$(printf '%s\n' "$list" | tr '\t' '\n' | grep -E '^(\.github/|evaluation/|scripts/|test/|package\.json$|package-lock\.json$|\.npmrc$|PUBLIC_ALLOWLIST$)' | sort -u || true)"
           if [ -z "$hits" ]; then echo "No trusted path changed." >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
           if [ "$SAME_REPO" = "true" ]; then
             { echo "Trusted paths changed from a branch of this repository:"; printf '%s\n' "$hits" | sed 's/^/- /'; } >> "$GITHUB_STEP_SUMMARY"
