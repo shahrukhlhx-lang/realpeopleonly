@@ -28,10 +28,19 @@ Each entry ends with a `## Sources` list: numbered, each with the page title, wh
 | [`hacker-news-karma-gates`](./hacker-news-karma-gates.md) | `space` | Y Combinator | registered |
 | [`prsn-human-verification`](./prsn-human-verification.md) | `participation` | FRE Studios | registered |
 | [`pruf-net-device-bound-liveness`](./pruf-net-device-bound-liveness.md) | `space` | PRUF Systems Inc. | registered |
-| [`world-id-proof-of-human`](./world-id-proof-of-human.md) | `uniqueness` | World Foundation (issuer); Orb built by Tools for Humanity | registered |
-| [`brightid`](./brightid.md) | `uniqueness` | the BrightID project; volunteer-run nodes | registered |
+| [`world-id-proof-of-human`](./world-id-proof-of-human.md) | `uniqueness` | World Foundation (issuer); Orb built by Tools for Humanity | compared |
+| [`brightid`](./brightid.md) | `uniqueness` | the BrightID project; volunteer-run nodes | compared |
 | [`web-bot-auth-httpsig`](./web-bot-auth-httpsig.md) | `declaration` | none; an IETF working-group draft, each agent operator publishes its own keys | registered |
 | [`clear-human-web`](./clear-human-web.md) | `existence` | none; a preprint (Porcelli, arXiv 2611.06286), no deployment | registered |
+
+## Comparisons
+
+Side-by-side readings of entries, or of a standard an entry rests on, under the same rule as the Limits field: every sentence about a third party is a dated quotation or referenced paraphrase, or the recorded absence. A comparison in this folder moves the entries it compares to `compared`. One file per comparison in `registry/comparisons/`.
+
+| File | Compares | Date |
+|---|---|---|
+| [`uniqueness-world-id-brightid`](./comparisons/uniqueness-world-id-brightid.md) | `world-id-proof-of-human` and `brightid` on what the person gives, what is stored where, what the app learns, who learns what and when, whom it excludes, what neither publishes | 2026-12-24 |
+| [`privacy-pass-rfc9576-who-learns-what`](./comparisons/privacy-pass-rfc9576-who-learns-what.md) | RFC 9576 § 4 deployment models: what the Attester, the Issuer and the Origin each learn, and the condition each model's unlinkability needs; the table `apple-private-access-tokens` asked for | 2026-12-24 |
 
 ## Candidates without a readable source
 

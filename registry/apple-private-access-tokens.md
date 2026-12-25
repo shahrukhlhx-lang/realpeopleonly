@@ -25,5 +25,5 @@ It is the clearest example of the "a person exists behind this device" claim iss
 
 ## What to test next
 
-- From RFC 9576 § 3 and § 4, write the two-column table of what the Issuer learns and what the Origin learns, per deployment model (shared, joint, split); this entry quotes the unlinkability sentence only.
+- The per-model table of what the Attester, the Issuer and the Origin learn is written from RFC 9576 § 3 and § 4 in [`comparisons/privacy-pass-rfc9576-who-learns-what.md`](./comparisons/privacy-pass-rfc9576-who-learns-what.md); this entry still quotes the unlinkability sentence only, and the table's own next steps (RFC 9577 § 2.1.1 challenge types, the rate-limited issuance draft, metadata in token type 2) are listed there.
 - Find whether Apple publishes any rate at which supported devices are refused a token. On the pages read there is none; if that holds after a wider search, record the absence as the limit.
