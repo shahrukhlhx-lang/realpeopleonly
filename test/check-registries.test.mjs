@@ -158,3 +158,13 @@ test('REG-09 rejected: resolved, answered, dissolved, superseded, salvaged witho
 test('citedPaths reads links relative to registry/<kind>/ and drops anchors', () => {
   assert.deepEqual(citedPaths('[r0](../../proposals/x/receipts/r0.receipt.json) and `brief/decision-log.md#2026-12-24`'), ['proposals/x/receipts/r0.receipt.json', 'brief/decision-log.md']);
 });
+
+test('citedPaths resolves a link from the citing file, reads problem.md, and leaves web links alone', () => {
+  const from = 'registry/hypotheses/h.md';
+  assert.deepEqual(citedPaths('[f](../failures/x.md)', from), ['registry/failures/x.md']);
+  assert.deepEqual(citedPaths('[`registry/README.md`](../README.md)', from), ['registry/README.md']);
+  assert.deepEqual(citedPaths('problem.md 1.1 at `db9d67c`', from), ['problem.md']);
+  assert.deepEqual(citedPaths('[p](../../problem.md#sub-questions)', from), ['problem.md']);
+  assert.deepEqual(citedPaths('[s](https://example.org/docs/page.md) and [here](#next)', from), []);
+  assert.deepEqual(citedPaths('[wrong](../registry/x.md)', from), ['registry/registry/x.md'], 'a link that would 404 for a reader is not repaired');
+});

@@ -2,6 +2,7 @@
 // Run: node --test test/check-agent-trailer.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { parseAgent, agentTrailers, checkRange, FAMILIES } from '../scripts/check-agent-trailer.mjs';
 
 test('reads the family from the declared model string', () => {
@@ -35,7 +36,10 @@ test('agentTrailers reads every Agent: line, and none from a person\'s commit', 
   assert.deepEqual(agentTrailers('Operator: Ada\nSigned-off-by: Ada <a@example.org>\n'), []);
 });
 
-test('every Agent: trailer in this repository\'s history parses (the gate must be green on main)', () => {
+test('every Agent: trailer in this repository\'s history parses (the gate must be green on main)', (t) => {
+  // A depth-1 checkout holds one commit, on a pull request the merge commit GitHub makes, which has no trailer.
+  // The full history is read by the DCO workflow (fetch-depth: 0); here a shallow clone skips and says so.
+  if (execFileSync('git', ['rev-parse', '--is-shallow-repository'], { cwd: new URL('..', import.meta.url), encoding: 'utf8' }).trim() === 'true') return t.skip('shallow checkout: the history is not here to read');
   const { hits, families } = checkRange(['HEAD']);
   assert.deepEqual(hits, []);
   assert.ok(families.claude > 0);

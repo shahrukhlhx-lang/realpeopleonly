@@ -303,12 +303,20 @@ export function rowField(md, name) {
 }
 const bare = (raw) => (raw || '').replace(/[`*]/g, ' ').replace(/\s+/g, ' ').trim();
 
-// Repository paths a row cites, repo-relative, without anchors or a trailing commit word.
-export function citedPaths(text) {
+// Repository paths a row cites, repo-relative, without anchors or a trailing commit word. A Markdown link is
+// resolved from the citing file, as a reader's click is (`../failures/x.md` from registry/hypotheses/ is
+// registry/failures/x.md); a path in prose is read from the repository root. problem.md is the one root-level
+// file a row comes from, so it counts in prose too; any other root-level file is cited by a link.
+export function citedPaths(text, fromFile = 'registry/kind/row.md') {
   const out = new Set();
-  for (const m of (text || '').matchAll(/(?:\.\.?\/)*((?:proposals|registry|brief|docs|evaluation|agents|participants)\/[A-Za-z0-9._\/-]*[A-Za-z0-9_\/-])/g)) {
-    out.add(m[1].replace(/\/+$/, ''));
-  }
+  const add = (p) => { const c = p.replace(/\/+$/, ''); if (c && c !== '.') out.add(c); };
+  const prose = (text || '').replace(/\]\(\s*<?([^)\s>]+)>?[^)]*\)/g, (_, target) => {
+    const t = target.split(/[#?]/)[0];
+    if (t && !/^[a-z][a-z0-9+.-]*:/i.test(t) && !t.startsWith('/')) add(path.posix.join(path.posix.dirname(fromFile), t));
+    return '] ';
+  });
+  for (const m of prose.matchAll(/(?:\.\.?\/)*((?:proposals|registry|brief|docs|evaluation|agents|participants)\/[A-Za-z0-9._\/-]*[A-Za-z0-9_\/-])/g)) add(m[1]);
+  if (/(?<![A-Za-z0-9._\/-])problem\.md\b/.test(prose)) add('problem.md');
   return [...out];
 }
 
@@ -384,9 +392,9 @@ export function checkRegistryRow(file, root = REPO_ROOT) {
   if (val.status != null && status && ![...spec.status, 'retired'].includes(status)) hit('REG-08', 'status', `"${status}" is not a ${kind} status: ${spec.status.join(' · ')} · retired`, val.status);
 
   // Every cited repository path exists; lineage is none or cites one.
-  const all = citedPaths(md);
-  for (const p of all) if (!fs.existsSync(path.join(root, p))) hit('REG-08', 'lineage', `cites \`${p}\`, which is not in this repository`, p);
-  if (val.lineage != null && !/^none\b/i.test(bare(val.lineage)) && bare(val.lineage) && !citedPaths(val.lineage).length) hit('REG-08', 'lineage', '`lineage` is neither `none` nor a path to the proposal, run, critique, row or decision-log entry it came from', val.lineage);
+  const all = citedPaths(md, rel);
+  for (const p of all) if (p.startsWith('..') || !fs.existsSync(path.join(root, p))) hit('REG-08', 'lineage', `cites \`${p}\`, which is not in this repository`, p);
+  if (val.lineage != null && !/^none\b/i.test(bare(val.lineage)) && bare(val.lineage) && !citedPaths(val.lineage, rel).length) hit('REG-08', 'lineage', '`lineage` is neither `none` nor a path to the proposal, run, critique, row or decision-log entry it came from', val.lineage);
   if (kind === 'failures' && val.reason != null) {
     const reason = bare(val.reason).split(' ')[0].toLowerCase().replace(/[.,;:]$/, '');
     if (!FAILURE_REASONS.includes(reason)) hit('REG-08', 'reason', `reason starts with "${reason}", not one of ${FAILURE_REASONS.join(' · ')}`, val.reason);
@@ -418,7 +426,7 @@ export function checkRegistryRow(file, root = REPO_ROOT) {
     hit('REG-09', 'status', `a hypothesis flips to ${status} only on a receipt, a failure row or a reproduction, cited by path; prose does not move it`, val.status);
   if (kind === 'hypotheses' && status === 'under_test' && !cites((p) => p.startsWith('proposals/')))
     hit('REG-09', 'status', 'under_test names the run or proposal that tests it, by path', val.status);
-  if (kind === 'contradictions' && status === 'resolved' && !citedPaths(val.resolved_by).length)
+  if (kind === 'contradictions' && status === 'resolved' && !citedPaths(val.resolved_by, rel).length)
     hit('REG-09', 'resolved_by', 'resolved, but `resolved_by` cites no receipt, row or decision by path', val.resolved_by ?? 'resolved_by');
   if (kind === 'open-problems' && status === 'answered' && !all.length)
     hit('REG-09', 'status', 'answered, but the row cites no result by path', val.status);
