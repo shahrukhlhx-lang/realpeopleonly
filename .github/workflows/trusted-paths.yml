@@ -2,8 +2,8 @@ name: Trusted paths (what a pull request from another repository may change)
 # A pull_request workflow runs the pull request's own copy of its YAML, so a pull request from
 # another repository could rewrite the gate, the sign-off check, the evaluator or the tests and
 # make every check green. This workflow runs from the BASE repository's copy (pull_request_target)
-# and never checks out, builds or runs anything from the pull request: it reads only the list of
-# changed file names, old and new, from the API.
+# and never checks out, builds or runs anything from the pull request: from the API it reads the
+# changed file names, old and new, and which entries of the head commit are links or submodules.
 #
 # It lists what is allowed, not what is dangerous. A pull request from another repository passes
 # only when every name it touches is a data file in one of the places in `data` below: text and
@@ -11,15 +11,22 @@ name: Trusted paths (what a pull request from another repository may change)
 # of. A list of dangerous names was tried first and kept missing some. Adding a kind of file
 # to `data` means first showing that no workflow runs it (test/trusted-paths.test.mjs checks this).
 #
+# Two kinds of data name still fail. A symbolic link or a submodule can carry any name: a script
+# that opens a link reads whatever it points to on the machine it runs on. And coding agents load
+# some file names (AGENTS.md, CLAUDE.md, SKILL.md) as instructions when they open the folder. Those
+# names are a list, so it can be incomplete: treat all text from outside as data, whatever its name.
+#
 # A proposal that brings code (a runner, a run.json) therefore fails here on purpose. That is not a
 # judgement of it: code waits for a maintainer's read and for the project's conditions for running
 # outside code. Branches of this repository pass; only people with push access write them.
 #
 # Make it a required check in branch protection for it to bind; that setting is the repository
-# owner's. It judges names, not contents: a person still reads the change before merging.
+# owner's. GitHub blocks pull_request_target in public repositories unless an Actions policy allows
+# it, so allow it for this file and see one real run finish BEFORE making the check required.
+# It judges names, not contents: a person still reads the change before merging.
 on:
   pull_request_target:
-    types: [opened, synchronize, reopened]
+    types: [opened, synchronize, reopened, edited] # edited: the target branch can change without a push
 permissions:
   contents: read
   pull-requests: read
@@ -41,6 +48,10 @@ jobs:
           slug='[a-z0-9][a-z0-9-]*'
           name='[A-Za-z0-9][A-Za-z0-9._-]*'
           data="^(proposals/$slug/$name\.md|proposals/$slug/fixtures/$name\.json|registry/($slug/)?$name\.md|participants/$name\.md)$"
+          # package.json is JSON, but Node reads it as configuration wherever it lies. The rest are
+          # names coding agents load as instructions, alone or with a middle part (CLAUDE.local.md).
+          loaded='^(package.*\.json|(claude|agents?|gemini|qwen|skills?|copilot-instructions)(\..*)?\.md|.*\.(instructions|prompt|agent|chatmode)\.md)$'
+          is_loaded() { shopt -s nocasematch; if [[ "${1##*/}" =~ $loaded ]]; then shopt -u nocasematch; else shopt -u nocasematch; return 1; fi; }
           refuse() { echo "$1" >> "$GITHUB_STEP_SUMMARY"; exit 1; }
 
           # One line per changed file, old name included, so moving a file out of its folder counts.
@@ -60,15 +71,25 @@ jobs:
           outside=""
           while IFS= read -r path; do
             [ -n "$path" ] || continue
-            # package.json is JSON, but Node reads it as configuration wherever it lies.
-            if [[ "$path" =~ $data && "${path##*/}" != package*.json ]]; then continue; fi
+            if [[ "$path" =~ $data ]] && ! is_loaded "$path"; then continue; fi
             outside="$outside    $path"$'\n'
           done <<< "${list//$'\t'/$'\n'}"
+
+          # Links (120000) and submodules (160000) anywhere in the head commit, by its immutable id.
+          # The first line says whether the API cut the tree short; only a whole, clean tree passes.
+          if [ "$SAME_REPO" != "true" ]; then
+            tree="$(gh api "repos/$REPO/git/trees/$HEAD_SHA?recursive=1" --jq '.truncated, (.tree[] | select(.mode == "120000" or .mode == "160000") | [.path] | @tsv)')"
+            [ "${tree%%$'\n'*}" = "false" ] || refuse "The API did not list every file of this commit, so this pull request cannot be judged."
+            if [ "$tree" != "false" ]; then
+              printf 'This commit holds symbolic links or submodules. They are not accepted from another repository. Do not approve its workflow runs, and do not check it out.\n\n%s\n' "$(sed -e 1d -e 's/^/    /' <<< "$tree")" | head -n 200 >> "$GITHUB_STEP_SUMMARY"
+              exit 1
+            fi
+          fi
 
           if [ -z "$outside" ]; then echo "Only data files changed." >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
           if [ "$SAME_REPO" = "true" ]; then
             printf 'From a branch of this repository. Changed outside the data files:\n\n%s' "$outside" | head -n 200 >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
-          printf 'This pull request comes from another repository and changes more than data files. Do not approve its workflow runs. This is not a judgement of the work: code and configuration wait for a maintainer to read them, and code also for the project to meet its conditions for running outside code.\n\n%s' "$outside" | head -n 200 >> "$GITHUB_STEP_SUMMARY"
+          printf 'This pull request comes from another repository and changes more than data files, or adds a file that tools load as configuration or instructions. Do not approve its workflow runs. This is not a judgement of the work: code and configuration wait for a maintainer to read them, and code also for the project to meet its conditions for running outside code.\n\n%s' "$outside" | head -n 200 >> "$GITHUB_STEP_SUMMARY"
           exit 1

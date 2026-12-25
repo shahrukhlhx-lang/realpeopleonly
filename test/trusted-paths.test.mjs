@@ -23,20 +23,27 @@ function step() {
 const hasJq = spawnSync("jq", ["--version"]).status === 0;
 const skip = !hasJq && !process.env.GITHUB_ACTIONS && "needs jq";
 
-function judge(files, { same = false, count = files.length, head = HEAD, apiFails = false } = {}) {
+function judge(files, { same = false, count = files.length, head = HEAD, apiFails = false, treeFails = false, tree = [], truncated = false } = {}) {
   const dir = mkdtempSync(join(tmpdir(), "rpo-paths-"));
   try {
     writeFileSync(join(dir, "files.json"), JSON.stringify(files.map(f => (typeof f === "string" ? { filename: f } : f))));
     writeFileSync(join(dir, "pull.json"), JSON.stringify({ changed_files: count, head: { sha: head } }));
+    writeFileSync(join(dir, "tree.json"), JSON.stringify({ sha: HEAD, truncated, tree: [
+      { path: "registry", mode: "040000", type: "tree" }, { path: "registry/README.md", mode: "100644", type: "blob" },
+      { path: "scripts/check-public.mjs", mode: "100755", type: "blob" }, ...tree
+    ] }));
     writeFileSync(join(dir, "summary"), "");
     writeFileSync(join(dir, "gh"), `#!/bin/bash
 [ -z "$STUB_FAILS" ] || exit 1
 for query; do :; done
-case "$*" in *"/files "*) jq -r "$query" "$STUB/files.json";; *) jq -r "$query" "$STUB/pull.json";; esac
+case "$*" in
+  *"/files "*) jq -r "$query" "$STUB/files.json";;
+  */git/trees/$HEAD_SHA\\?recursive=1\\ *) [ -z "$STUB_TREE_FAILS" ] || exit 1; jq -r "$query" "$STUB/tree.json";;
+  *) jq -r "$query" "$STUB/pull.json";; esac
 `);
     chmodSync(join(dir, "gh"), 0o755);
     const r = spawnSync("bash", ["-e", "-c", step()], { encoding: "utf8", env: {
-      PATH: dir + delimiter + process.env.PATH, STUB: dir, STUB_FAILS: apiFails ? "1" : "",
+      PATH: dir + delimiter + process.env.PATH, STUB: dir, STUB_FAILS: apiFails ? "1" : "", STUB_TREE_FAILS: treeFails ? "1" : "",
       REPO: "o/r", PR: "1", HEAD_SHA: HEAD, SAME_REPO: String(same), GITHUB_STEP_SUMMARY: join(dir, "summary")
     } });
     return { status: r.status, summary: readFileSync(join(dir, "summary"), "utf8"), stderr: r.stderr };
@@ -106,6 +113,41 @@ test("what cannot be judged is refused: short list, 3,000 files, no count, newer
   assert.equal(judge(ok, { count: null }).status, 1);
   assert.equal(judge(ok, { head: "b".repeat(40) }).status, 1);
   assert.notEqual(judge(ok, { apiFails: true }).status, 0);
+});
+
+test("SEC-18, a link or a submodule under a data name is refused, by the mode in the commit's tree", { skip }, () => {
+  const file = ["registry/x.md"];
+  for (const mode of ["120000", "160000"]) {
+    const r = judge(file, { tree: [{ path: "registry/x.md", mode }] });
+    assert.equal(r.status, 1, r.stderr);
+    assert.match(r.summary, /symbolic links or submodules[^]*\n {4}registry\/x\.md\n/);
+  }
+  // Not on the changed list, and with a newline in the name: still refused, still one quoted line.
+  const odd = judge(file, { tree: [{ path: "a\nb", mode: "120000" }, { path: "deep/er/link", mode: "120000" }] });
+  assert.equal(odd.status, 1, odd.stderr);
+  assert.match(odd.summary, /\n {4}a\\nb\n {4}deep\/er\/link\n/);
+  assert.equal(judge(file, { truncated: true }).status, 1);
+  assert.equal(judge(file, { truncated: null }).status, 1);
+  assert.notEqual(judge(file, { treeFails: true }).status, 0);
+  assert.equal(judge(file).status, 0);
+});
+
+test("SEC-19, names that tools load as instructions or configuration are refused in any letter case", { skip }, () => {
+  const names = ["claude.md", "claude.local.md", "agent.md", "agents.md", "agents.override.md", "gemini.md", "qwen.md", "skill.md",
+    "copilot-instructions.md", "review.instructions.md", "review.prompt.md", "reviewer.agent.md"];
+  const paths = names.flatMap(n => [`registry/${n}`, `proposals/x/${n.toUpperCase().replace(/MD$/, "md")}`, `participants/${n[0].toUpperCase()}${n.slice(1)}`]);
+  paths.push("proposals/x/fixtures/PACKAGE.json", "proposals/x/fixtures/Package-lock.json");
+  const r = judge(["registry/fine.md", ...paths]);
+  assert.equal(r.status, 1, r.stderr);
+  assert.deepEqual(r.summary.split("\n").filter(l => l.startsWith("    ")).map(l => l.trim()), paths);
+  assert.equal(judge(["registry/fine.md", "registry/Claude.md"]).status, 1);
+  // Words that only contain one of those names are ordinary files.
+  const fine = ["README.md", "PROPOSAL.md", "CRITIQUE-agents.md", "claude-critique.md", "agents-and-people.md", "skillful.md", "prompt.md"];
+  assert.equal(judge(fine.map(n => `proposals/x/${n}`)).status, 0);
+});
+
+test("the check runs again when a pull request is pointed at another branch", () => {
+  assert.match(readFileSync(join(workflows, "trusted-paths.yml"), "utf8"), /^\s+types: \[opened, synchronize, reopened, edited\]/m);
 });
 
 // The other half: nothing the list lets through is run by a workflow, and no workflow goes through
