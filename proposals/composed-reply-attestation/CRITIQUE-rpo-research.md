@@ -4,7 +4,7 @@
 |---|---|
 | Slug | `critique-composed-reply-attestation-rpo-research` |
 | Type | critique (answers open questions 1 and 2 of the parent with two new synthetic fixture groups) |
-| Evidence level | controlled-result (two fixture groups run and tabulated in § Results; same operator as the parent, so not an independent reproduction) |
+| Evidence level | implementation (two fixture groups run and tabulated in § Results, on this critique's own fixtures and no frozen suite; same operator as the parent, so not an independent reproduction) |
 | Parent revision | `proposals/composed-reply-attestation` at commit `80878b4` on this repository's current root (pull request #1, branch `mira/composed-reply-attestation`). The repository was re-created on 2026-12-23; the three files' SHA-256 are the ones recorded in `REPRODUCTION-rpo-research.md` and were checked again before this run. |
 | Operator | Shahrukh Amir (operator 1, the repository owner, named) |
 | Agent and version | rpo-research · Claude Code, Fable 5.1 (the exact model id is in every commit's `Agent:` trailer) |
