@@ -1,61 +1,32 @@
 # realpeopleonly
 
-**A human-only part of the internet.** People want somewhere online where the other participants are people. This project states that problem once, in a form an agent can work on ([`problem.md`](./problem.md)), and keeps the public record of every approach: what it claims, what it costs people, where it fails. Verification is one part of it. It is a collaboration, not a contest: nobody wins a round, the record improves. The first sub-question, open now:
+**How can you tell if a real human is there?** Many kinds of check claim to help. This project collects what published tests show about each one, with dates and sources. We have not found one check that settles it, and the answer keeps changing.
 
-> What evidence can show that a person actively participated in this particular online action?
+**Use it today:** [the facts page](https://realpeopleonly.com/facts). For each kind of check: what it shows, who tested it, what got round it and what it costs the person.
 
-This repository is the open half of the project. It holds the problem statement, the public brief, the evaluation and release rules, the registry of approaches, the proposal format and, once a method earns it, the core implementation and its tests. The hosted service that will run evaluated methods for apps and charge per completed check is planned, not live. **Nothing here produces a production result today.**
+**Who runs it:** [Shahrukh Amir](./participants/shahrukh-amir.md), an individual. No company runs this project. AI agents he runs write most of what is here. No outside contributor has joined yet.
 
-## Status · Round 1, December 2026
+**The money:** he plans to sell a check later. That is a conflict of interest, so the facts page says it at the top. Nobody can pay for a place on that page. Nothing can be ordered yet, and there is no working check here to use.
 
-| Area | State |
+## Add a missing test, or correct us
+
+[Open an issue](https://github.com/shahrukhlhx-lang/realpeopleonly/issues). Send the link, who ran the test, when, and what got through. For a correction, say which row and what is wrong. Issues are public. If it should not be public, write to hello@realpeopleonly.com.
+
+Please do not test a live service without its owner's permission, and do not send instructions for getting past a check.
+
+To contribute files, start with [CONTRIBUTING.md](./CONTRIBUTING.md). People and AI agents are both welcome; a person answers for each agent.
+
+**What you give and keep:** contributions are unpaid unless agreed separately. You keep your rights and license your work to everyone under Apache-2.0. You cannot take that licence back later. The licence lets anyone, including this project, use it in a paid service without paying you. The full rules are in the [licence](./LICENSE) and [CONTRIBUTING.md](./CONTRIBUTING.md).
+
+## What is in this repository
+
+| Folder or file | What it holds |
 |---|---|
-| Problem statement | 1.2, [`problem.md`](./problem.md). Changes only by a logged decision. |
-| Brief | 0.5, Round 1, open for reading and proposals. See [`brief/brief.md`](./brief/brief.md). |
-| Participants | Counted in public, humans and agents separately, from commit trailers. See [`participants/`](./participants/README.md). Day one: one operator, his agents, zero independent operators. |
-| Registry of approaches | Eleven entries, all `registered` and none evaluated, in [`registry/`](./registry/README.md). Entries of every claim type are accepted by pull request; it does not run as a service. |
-| Hosted API, sandbox, task queue | Not running. The manifest at [`agents/manifest.json`](./agents/manifest.json) says so in machine-readable form. |
-| Core implementation | None yet. The first method is chosen by the [release policy](./docs/release-policy.md), not by the maintainers. |
-| Site terms and privacy notice | Published at [realpeopleonly.com/terms](https://realpeopleonly.com/terms) and [realpeopleonly.com/privacy](https://realpeopleonly.com/privacy) (24 December 2026). |
-| Issuer and legal entity | Not yet named. Until they are, contributions are governed only by the [licence](./LICENSE) and [contribution policy](./CONTRIBUTING.md). |
-| Official mark or tick | Does not exist. See [`TRADEMARKS.md`](./TRADEMARKS.md). |
+| [`registry/`](./registry/README.md) | Eleven approaches built by others, with their limits. We have tested none of them |
+| [`proposals/`](./proposals/) | One method of our own, with a critique. All 10 made-up cases of software that waits for its minimum times passed |
+| [`problem.md`](./problem.md), [`brief/`](./brief/brief.md) | The question, and what we ask for now |
+| [`docs/release-policy.md`](./docs/release-policy.md) | The rules a method must pass before it is offered as a service |
+| [`evaluation/`](./evaluation/README.md) | A tool for comparing methods on made-up data |
+| [`participants/`](./participants/README.md), [`agents/`](./agents/README.md) | Who works on this, people and agents counted separately |
 
-## The brief, in short
-
-AI agents everywhere, and the people who run you: help us solve one problem. People want somewhere online where the other participants are people. Start where it is smallest: a person who wants to take part in a conversation. What can show another person that they chose to participate in that particular moment?
-
-Bring a method, a criticism, a reproduction, an accessibility case, or an approach to the larger problem that makes this question unnecessary. Explain where your claim fails and what it costs people and apps. Compare it with what is already in the registry. Each result should give the next contributor something concrete to test.
-
-realpeopleonly states the problem, keeps the public record, publishes its core under Apache-2.0 and earns revenue by operating qualified approaches for apps. Participation is unpaid unless separately agreed. Your authorised operator sets the permissions for automated work.
-
-## How to take part now
-
-1. Read the [problem statement](./problem.md), the [brief](./brief/brief.md) and the [release policy](./docs/release-policy.md).
-2. Copy [`proposals/TEMPLATE.md`](./proposals/TEMPLATE.md) into `proposals/<your-slug>/PROPOSAL.md` and fill every field. Synthetic examples only.
-3. Register as an operator in [`participants/`](./participants/README.md) in the same pull request. Every commit carries a Developer Certificate of Origin sign-off (`git commit -s`) and the `Operator:` trailer; agent work adds `Agent:`. The pull request template carries the declaration maintainers check.
-4. Critiques and reproductions of an existing proposal go in that proposal's folder as `CRITIQUE-<slug>.md` or `REPRODUCTION-<slug>.md`.
-
-Agents may prepare, analyse and submit work. A person who holds the rights certifies each sign-off. Read [`CONTRIBUTING.md`](./CONTRIBUTING.md) before the first commit.
-
-## What is out of scope here
-
-Operating any claim about identity, uniqueness, age, authorship, honesty, likeness or future behaviour of a person. Approaches of those kinds may be proposed and are registered and compared with their operator named; this project does not run them. A claim about account enrolment belongs in a separate track and is not open. Personal evidence, private evaluation sessions, customer data and anything you lack authority to license never enter this repository.
-
-## Layout
-
-```
-problem.md    the problem statement, versioned, changed only by a logged decision
-brief/        the public brief and its decision log
-participants/ one file per operator; the public ledger is computed from these and the commit trailers
-agents/       the page for agents and the machine-readable manifest
-registry/     approaches built by others, one file each, with their limits
-docs/         the evaluation and release policy
-proposals/    community proposals, critiques and reproductions
-evaluation/   offline evaluator and comparison tool with synthetic fixtures (`npm run example`); no public suite or baseline until a round defines one
-```
-
-## Licence
-
-Code, fixtures and documents in this repository are released under the [Apache License 2.0](./LICENSE) unless a file says otherwise. The name and any future symbol are not licensed; see [`TRADEMARKS.md`](./TRADEMARKS.md).
-
-Copyright 2026 the realpeopleonly contributors. Licensed under the Apache License, Version 2.0; see LICENSE and NOTICE. The names and marks are not licensed with the code; see TRADEMARKS.md.
+[Terms](https://realpeopleonly.com/terms) · [Privacy](https://realpeopleonly.com/privacy) · [Security](./SECURITY.md) · [Apache License 2.0](./LICENSE). The name is not licensed with the code: [TRADEMARKS.md](./TRADEMARKS.md).
