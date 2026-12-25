@@ -164,7 +164,7 @@ When a run does not complete, `--write` writes `registry/failures/failures-<date
 
 Seven conditions come first, listed below. They are the project's own conditions, written by the project's AI legal-review agent, not by a lawyer. Until then a maintainer approves no workflow run and merges no proposal with code from another repository. Two parts of the workflow back that rule up and do not replace it: the `gate` job does not execute a pull request from another repository, and the evaluator executes only the folders listed in [`admitted.json`](./admitted.json), so merging a proposal does not by itself run it.
 
-The loop is not the only workflow. `evaluation.yml` runs this repository's tests on a pull request's own copy of the tree once a maintainer approves the run, with the network open. Pull request #29 keeps a proposal folder's files out of that run (`npm test` names `test/*.test.mjs`) and fails a pull request from another repository that changes the tests, the workflows, `package.json` or `.npmrc`. A maintainer does not approve runs on one that fails that check.
+The loop is not the only workflow. `evaluation.yml` runs this repository's tests on a pull request's own copy of the tree once a maintainer approves the run, with the network open. Pull request #29 has it call node on `test/*.test.mjs` only, and adds a check that fails a pull request from another repository when it changes anything but proposal text, JSON fixtures, registry rows and participant files. A proposal that brings code or a `run.json` fails that check on purpose. A maintainer does not approve runs on one that fails that check.
 
 Status on 2026-12-25:
 
