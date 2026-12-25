@@ -10,6 +10,8 @@
   },
   "scripts": {
     "test": "node --test",
+    "check:manifest": "node scripts/check-manifest.mjs",
+    "sync:manifest": "node scripts/check-manifest.mjs --write",
     "example": "node evaluation/compare.mjs evaluation/fixtures/improvement.json",
     "check:public": "node scripts/check-public.mjs"
   }
