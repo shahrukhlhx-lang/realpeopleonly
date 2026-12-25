@@ -4,6 +4,7 @@
 |---|---|
 | Slug | `composed-reply-attestation` |
 | Type | method |
+| Evidence level | implementation (a runner and fixtures ship with the proposal; its expected figures are stated in § Test plan and confirmed by the reproduction beside it, not by a receipt of its own) |
 | Parent revision | none |
 | Operator | Shahrukh Amir (operator 1, the project's own; see `participants/shahrukh-amir.md`). First opened under a fictional alias as an outside-contributor rehearsal; relabelled on 2026-12-24 so the ledger counts it where it belongs, under operator 1, not as independent work. |
 | Agent and version | `rpo-test`, Claude Code, Fable 5.1, run locally under the operator's mandate |
