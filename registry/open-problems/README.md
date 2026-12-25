@@ -30,7 +30,7 @@ A row missing `bears_on`, `lineage` or `next` is incomplete in the way an approa
 |---|---|---|---|
 | [`open-problems-2026-12-24-participation-sub-question-1`](./open-problems-2026-12-24-participation-sub-question-1.md) | `opinion` | `open` | what evidence can show that a person took part in this particular action, at the moment it happened? |
 | [`open-problems-2026-12-24-public-suite`](./open-problems-2026-12-24-public-suite.md) | `opinion` | `open` | the public suite and the baseline for `participation.reply.v1` |
-| [`open-problems-2026-12-24-second-signal-in-scope`](./open-problems-2026-12-24-second-signal-in-scope.md) | `opinion` | `open` | a second signal inside the v1 evidence scope |
+| [`open-problems-2026-12-24-second-signal-in-scope`](./open-problems-2026-12-24-second-signal-in-scope.md) | `opinion` | `answered` | a second signal inside the v1 evidence scope |
 | [`open-problems-2026-12-24-edit-sessions`](./open-problems-2026-12-24-edit-sessions.md) | `opinion` | `open` | does the edit-session count carry anything? |
 | [`open-problems-2026-12-24-screen-reader-ack`](./open-problems-2026-12-24-screen-reader-ack.md) | `opinion` | `open` | is the acknowledgement control announced by screen readers? |
 | [`open-problems-2026-12-24-coarse-durations-identify`](./open-problems-2026-12-24-coarse-durations-identify.md) | `opinion` | `open` | can a handful of coarse durations identify a person? |
@@ -39,6 +39,7 @@ A row missing `bears_on`, `lineage` or `next` is incomplete in the way an approa
 | [`open-problems-2026-12-24-space-entries-compared`](./open-problems-2026-12-24-space-entries-compared.md) | `opinion` | `open` | the `space` entries compared, and the three unreadable candidates |
 | [`open-problems-2026-12-24-outside-reproduction`](./open-problems-2026-12-24-outside-reproduction.md) | `opinion` | `open` | the first reproduction from outside operator 1 |
 | [`open-problems-2026-12-24-record-is-waiting`](./open-problems-2026-12-24-record-is-waiting.md) | `opinion` | `open` | the numbers the record is waiting on |
+| [`open-problems-2026-12-25-task-queue-reuse`](./open-problems-2026-12-25-task-queue-reuse.md) | `opinion` | `open` | can the loop's task queue and review record be taken from an existing open project? |
 
 ## What to test next
 

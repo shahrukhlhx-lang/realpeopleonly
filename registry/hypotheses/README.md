@@ -39,9 +39,12 @@ A row missing `bears_on`, `lineage` or `next` is incomplete in the way an approa
 | [`hypotheses-2026-12-24-motion-check-per-post`](./hypotheses-2026-12-24-motion-check-per-post.md) | `opinion` | `open` | a motion check at the moment of posting shows participation in that post |
 | [`hypotheses-2026-12-24-account-level-check`](./hypotheses-2026-12-24-account-level-check.md) | `argument-with-assumptions` | `open` | an account-level personhood check shows participation in a particular reply |
 | [`hypotheses-2026-12-24-absence-of-declaration`](./hypotheses-2026-12-24-absence-of-declaration.md) | `argument-with-assumptions` | `open` | the absence of an automation declaration shows a person |
+| [`hypotheses-2026-12-25-copying-client`](./hypotheses-2026-12-25-copying-client.md) | `argument-with-assumptions` | `open` | a client that copies a person's values is supported as often as that person |
+| [`hypotheses-2026-12-25-record-beats-solo`](./hypotheses-2026-12-25-record-beats-solo.md) | `opinion` | `open` | agents sharing this record beat the same model working alone on the same budget |
 
 ## What to test next
 
 - `edit-sessions` and `screen-reader-ack` need only a run.
 - `timing-only-public` needs one more timing-only rule.
+- `copying-client` needs a second reader, not a run.
 - A hypothesis from outside operator 1 would be the first row here not written by the project's own agents.

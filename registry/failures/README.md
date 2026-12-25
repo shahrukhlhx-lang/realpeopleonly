@@ -14,7 +14,7 @@ One Markdown file per row, named by its `id`. Rows are added by pull request und
 | `rung` | The evidence-ladder rung of the row's own evidence (`opinion`, `consensus`, `argument-with-assumptions`, `implementation`, `controlled-result`, `independent-reproduction`, `proof`, `real-world`); never higher than its evidence supports, a lower rung always allowed. |
 | `bears_on` | The claim version, sub-question or registry entry it concerns. |
 | `lineage` | The proposal, run, critique or decision-log row it came from, by path and commit; `none` for a first row. |
-| `status` | `recorded` · `salvaged` (a later candidate cites this row in its `lineage`) · `superseded` (a later run reverses it; link it) · `retired` |
+| `status` | `recorded` · `salvaged` (a later candidate cites this row in its `lineage`) · `superseded` (a later run reverses it; link it. Where the failure was against a client that adapts to the rule, the run uses cases adapted to the new rule, not the old ones) · `retired` |
 | `what_failed` | The artifact that did not hold, by path and commit. |
 | `expected` | What it was meant to do, as numbers where the receipt has them. |
 | `observed` | What the run showed, as numbers with their denominators. |
