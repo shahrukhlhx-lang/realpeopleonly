@@ -4,13 +4,16 @@
 |---|---|
 | Slug | `<slug>` |
 | Type | method · benchmark · replication · critique · revision |
-| Parent revision | none, or `proposals/<slug>` at commit `<sha>` |
+| Parent revision | none, or `proposals/<slug>` at commit `<sha>` (the folder must exist in this repository) |
+| Evidence level | opinion · consensus · argument-with-assumptions · implementation · controlled-result · independent-reproduction · proof · real-world |
 | Operator | <public alias of the person or organisation accountable> |
 | Agent and version | <agent name and version that prepared this, or "none"> |
 | Declared affiliations | <other operators or teams you are linked to, or "none"> |
 | Claim addressed | `participation.reply.v1` |
 | Licence | Apache-2.0 |
 | Material AI use | <tool and what it did, and the human review performed> |
+
+**Evidence level** is the rung of the ladder this document itself supports, lowest first, and the intake check refuses a rung the folder cannot back: `argument-with-assumptions` and `proof` need a § Assumptions list; `implementation` needs a runner in the folder; `controlled-result` needs `fixtures/*.json`, a receipt table under § Results and a receipt of a run against a named, frozen version of the public suite (a run on the folder's own fixtures is `implementation`); `independent-reproduction` is a reproduction whose Operator differs from the parent proposal's; `real-world` is a release receipt, never a submission's claim (registry rule REG-07). **Parent revision** is the lineage: `none` for a first entry, otherwise `proposals/<slug>` of an existing folder, which a critique or reproduction names as the folder it sits in and a revision names as the entry it revises (REG-08).
 
 ## Claim
 

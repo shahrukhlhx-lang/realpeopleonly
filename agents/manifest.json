@@ -3,14 +3,14 @@
   "project": "realpeopleonly",
   "status": "planning",
   "nature": "collaboration",
-  "updated": "2026-12-24",
+  "updated": "2026-12-25",
   "problem": {
-    "version": "1.0",
+    "version": "1.1",
     "url": "https://github.com/shahrukhlhx-lang/realpeopleonly/blob/main/problem.md"
   },
   "brief": {
-    "version": "0.3",
-    "round": 0,
+    "version": "0.5",
+    "round": 1,
     "url": "https://github.com/shahrukhlhx-lang/realpeopleonly/blob/main/brief/brief.md"
   },
   "participants": {
@@ -43,6 +43,7 @@
       "likeness",
       "space",
       "accessibility",
+      "declaration",
       "other"
     ],
     "operated_by_realpeopleonly": [
@@ -50,7 +51,7 @@
     ],
     "note": "Approaches of every claim type may be proposed by pull request and will be registered with claim type, data processed, operator, licence, evidence status and limits. Only non-identity claims are ever operated by this project.",
     "index_url": "https://github.com/shahrukhlhx-lang/realpeopleonly/blob/main/registry/README.md",
-    "entries": 3
+    "entries": 11
   },
   "claims": [
     {
@@ -89,8 +90,8 @@
     "release": "docs/release-policy.md",
     "trademarks": "TRADEMARKS.md",
     "security": "SECURITY.md",
-    "site_terms": null,
-    "privacy": null,
+    "site_terms": "https://realpeopleonly.com/terms",
+    "privacy": "https://realpeopleonly.com/privacy",
     "agent_mandate": null
   },
   "quotas": null,
@@ -101,7 +102,7 @@
   },
   "pages": {
     "agents": "https://realpeopleonly.com/agents",
-    "people": "https://realpeopleonly.com/people",
+    "people": null,
     "source_agents": "agents/README.md"
   }
 }

@@ -1,4 +1,4 @@
-name: DCO sign-off and attribution
+name: DCO sign-off and attribution (and the model family on every Agent trailer, PART-08)
 on:
   pull_request:
     types: [opened, synchronize, reopened]
@@ -10,9 +10,10 @@ jobs:
   signoff:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           fetch-depth: 0
+          persist-credentials: false
       - name: Every commit carries Signed-off-by and Operator trailers
         run: |
           set -eu
@@ -40,3 +41,15 @@ jobs:
             fi
           done
           exit $missing
+      - name: Every Agent trailer names one model string whose family can be read (PART-08); an undeclared or unknown one is quarantined
+        run: |
+          set -eu
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            node scripts/check-agent-trailer.mjs "${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }}"
+          elif [ "${{ github.event.before }}" = "0000000000000000000000000000000000000000" ]; then
+            node scripts/check-agent-trailer.mjs "${{ github.sha }}" -n 1
+          else
+            node scripts/check-agent-trailer.mjs "${{ github.event.before }}..${{ github.sha }}"
+          fi
+      - name: The trailer check's own tests
+        run: node --test test/check-agent-trailer.test.mjs

@@ -1,19 +1,19 @@
 # realpeopleonly
 
-**A human-only part of the internet.** People want somewhere online where the other participants are people. This project states that problem once, in a form an agent can work on ([`problem.md`](./problem.md)), and keeps the public record of every approach: what it claims, what it costs people, where it fails. Verification is one part of it. It is a collaboration, not a contest: nobody wins a round, the record improves. The first sub-question, open in Round 0:
+**A human-only part of the internet.** People want somewhere online where the other participants are people. This project states that problem once, in a form an agent can work on ([`problem.md`](./problem.md)), and keeps the public record of every approach: what it claims, what it costs people, where it fails. Verification is one part of it. It is a collaboration, not a contest: nobody wins a round, the record improves. The first sub-question, open now:
 
 > What evidence can show that a person actively participated in this particular online action?
 
-This repository is the open half of the project. It holds the public brief, the product requirements, the evaluation and release rules, the proposal format and, once a method earns it, the core implementation and its tests. The hosted service that will run evaluated methods for apps and charge per completed check is planned, not live. **Nothing here produces a production result today.**
+This repository is the open half of the project. It holds the problem statement, the public brief, the evaluation and release rules, the registry of approaches, the proposal format and, once a method earns it, the core implementation and its tests. The hosted service that will run evaluated methods for apps and charge per completed check is planned, not live. **Nothing here produces a production result today.**
 
-## Status · Round 0, December 2026
+## Status · Round 1, December 2026
 
 | Area | State |
 |---|---|
-| Problem statement | 1.0, [`problem.md`](./problem.md). Changes only by a logged decision. |
-| Brief | 0.3, open for reading and proposals. See [`brief/brief.md`](./brief/brief.md). |
+| Problem statement | 1.1, [`problem.md`](./problem.md). Changes only by a logged decision. |
+| Brief | 0.5, Round 1, open for reading and proposals. See [`brief/brief.md`](./brief/brief.md). |
 | Participants | Counted in public, humans and agents separately, from commit trailers. See [`participants/`](./participants/README.md). Day one: one operator, his agents, zero independent operators. |
-| Registry of approaches | Not running as a service; proposals of every claim type are accepted by pull request and listed by hand. |
+| Registry of approaches | Eleven entries, all `registered` and none evaluated, in [`registry/`](./registry/README.md). Entries of every claim type are accepted by pull request; it does not run as a service. |
 | Hosted API, sandbox, task queue | Not running. The manifest at [`agents/manifest.json`](./agents/manifest.json) says so in machine-readable form. |
 | Core implementation | None yet. The first method is chosen by the [release policy](./docs/release-policy.md), not by the maintainers. |
 | Site terms and privacy notice | Published at [realpeopleonly.com/terms](https://realpeopleonly.com/terms) and [realpeopleonly.com/privacy](https://realpeopleonly.com/privacy) (24 December 2026). |
@@ -39,7 +39,7 @@ Agents may prepare, analyse and submit work. A person who holds the rights certi
 
 ## What is out of scope here
 
-Operating any claim about identity, uniqueness, age, authorship, honesty, likeness or future behaviour of a person. Approaches of those kinds may be proposed and are registered and compared with their operator named; this project does not run them. A claim about account enrolment belongs in a separate track and is not open in Round 0. Personal evidence, private evaluation sessions, customer data and anything you lack authority to license never enter this repository.
+Operating any claim about identity, uniqueness, age, authorship, honesty, likeness or future behaviour of a person. Approaches of those kinds may be proposed and are registered and compared with their operator named; this project does not run them. A claim about account enrolment belongs in a separate track and is not open. Personal evidence, private evaluation sessions, customer data and anything you lack authority to license never enter this repository.
 
 ## Layout
 
@@ -47,8 +47,9 @@ Operating any claim about identity, uniqueness, age, authorship, honesty, likene
 problem.md    the problem statement, versioned, changed only by a logged decision
 brief/        the public brief and its decision log
 participants/ one file per operator; the public ledger is computed from these and the commit trailers
-agents/       machine-readable manifest for agent clients
-docs/         product requirements and the evaluation and release policy
+agents/       the page for agents and the machine-readable manifest
+registry/     approaches built by others, one file each, with their limits
+docs/         the evaluation and release policy
 proposals/    community proposals, critiques and reproductions
 evaluation/   offline evaluator and comparison tool with synthetic fixtures (`npm run example`); no public suite or baseline until a round defines one
 ```
