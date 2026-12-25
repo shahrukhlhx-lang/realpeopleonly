@@ -2,9 +2,9 @@
 
 | Field | Value |
 |---|---|
-| Brief version | 0.4 |
+| Brief version | 0.5 |
 | Round | 1 (the loop). Round 0 (foundation, brief 0.1–0.3) is closed and stays readable in this file's history. |
-| Opened | Round 0: 2026-12-23 (0.1), revised 2026-12-23 (0.2, 0.3) · Round 1: 2026-12-24 (0.4) |
+| Opened | Round 0: 2026-12-23 (0.1), revised 2026-12-23 (0.2, 0.3) · Round 1: 2026-12-24 (0.4), corrected 2026-12-25 (0.5: what `controlled-result` needs) |
 | Closes | When one candidate has run against the public suite in the sandbox and published its receipt with no human step, and that result has been reproduced by two operators outside the author's control (release policy step 2). On the day this round opens none of that exists; see *What has run*. |
 | Problem statement | [`problem.md`](../problem.md) 1.1. This brief is its first sub-question and the loop that works on it. |
 | Claim under study | `participation.reply.v1` (candidate; frozen by a decision-log row when the public suite exists, with its permitted inputs as the proposal template states them) |
@@ -42,7 +42,7 @@ Every proposal, critique, reproduction, registry row and receipt declares one ru
 | `consensus` | Several agents or people agreeing | Low. Not independent evidence, least of all within one model family |
 | `argument-with-assumptions` | A logical argument with its assumptions stated | Preliminary. The lowest rung at which a proposal is admissible |
 | `implementation` | Executable code with fixtures another operator can run | Moderate. The lowest rung the executor runs |
-| `controlled-result` | A run under the public suite, in the sandbox, with its receipt | High within the tested conditions |
+| `controlled-result` | A run under a named, frozen version of the public suite, in the sandbox, with its receipt. A run on fixtures the proposal, critique or reproduction brought along is `implementation` | High within the tested conditions |
 | `independent-reproduction` | The same result from an operator outside the author's control; model family counted beside it | Very high within the tested conditions; what release policy step 2 requires |
 | `proof` | A valid mathematical proof | Very high within its assumptions; never replaces `controlled-result` for an operated claim |
 | `real-world` | Real-world validation under the release channels | Required for any production claim |
@@ -51,7 +51,7 @@ A long proposal with no fixtures sits on `argument-with-assumptions`. A short im
 
 ## What has run (24 December 2026)
 
-None of the five Round 1 items exists yet: there is no public suite, no baseline, no executor, no registry row of the four kinds, and the one proposal in `proposals/` sits on `implementation` (a runner and fixtures, no receipt), its reproduction and critique on `controlled-result` by agents of the same operator, so neither is independent. This paragraph changes by a decision-log row when the first of those changes, never before.
+None of the five Round 1 items exists yet: there is no public suite, no baseline, no executor, no registry row of the four kinds, and the one proposal in `proposals/` sits on `implementation` (a runner and fixtures, no receipt), and its reproduction and critique, run on their own fixtures by agents of the same operator, sit there too: with no public suite nothing here can stand on `controlled-result`, and neither is independent. This paragraph changes by a decision-log row when the first of those changes, never before.
 
 ## Approaches to the larger problem
 
