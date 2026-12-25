@@ -1,9 +1,4 @@
-# The judging code: the gates, the evaluator, the checks and their tests. This file names who
-# answers for them; it does not by itself hold a merge. The same list is in .github/workflows/trusted-paths.yml.
-/.github/            @shahrukhlhx-lang
-/evaluation/         @shahrukhlhx-lang
-/scripts/            @shahrukhlhx-lang
-/test/               @shahrukhlhx-lang
-/package.json        @shahrukhlhx-lang
-/.npmrc              @shahrukhlhx-lang
-/PUBLIC_ALLOWLIST    @shahrukhlhx-lang
+# Who answers for this repository. This file is a label; it does not by itself hold a merge.
+# What a pull request from another repository may change is decided in one place,
+# .github/workflows/trusted-paths.yml, so no list of paths is repeated here.
+* @shahrukhlhx-lang

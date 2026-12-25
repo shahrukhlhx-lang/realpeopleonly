@@ -1,14 +1,22 @@
-name: Trusted paths (who may change the judging code)
+name: Trusted paths (what a pull request from another repository may change)
 # A pull_request workflow runs the pull request's own copy of its YAML, so a pull request from
 # another repository could rewrite the gate, the sign-off check, the evaluator or the tests and
 # make every check green. This workflow runs from the BASE repository's copy (pull_request_target)
 # and never checks out, builds or runs anything from the pull request: it reads only the list of
-# changed file names, old and new, from the API. It fails when a pull request from another repository changes a
-# trusted path. A pull request from this repository's own branches passes; those branches are
-# written only by people with push access.
+# changed file names, old and new, from the API.
+#
+# It lists what is allowed, not what is dangerous. A pull request from another repository passes
+# only when every name it touches is a data file in one of the places in `data` below: text and
+# JSON fixtures that no workflow here runs. Everything else fails, including names nobody thought
+# of. A list of dangerous names was tried first and kept missing some. Adding a kind of file
+# to `data` means first showing that no workflow runs it (test/trusted-paths.test.mjs checks this).
+#
+# A proposal that brings code (a runner, a run.json) therefore fails here on purpose. That is not a
+# judgement of it: code waits for a maintainer's read and for the project's conditions for running
+# outside code. Branches of this repository pass; only people with push access write them.
 #
 # Make it a required check in branch protection for it to bind; that setting is the repository
-# owner's. Trusted paths are listed once, here and in .github/CODEOWNERS.
+# owner's. It judges names, not contents: a person still reads the change before merging.
 on:
   pull_request_target:
     types: [opened, synchronize, reopened]
@@ -20,28 +28,47 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 3
     steps:
-      - name: Fail when another repository's pull request touches the judging code
+      - name: Fail when another repository's pull request changes anything but data files
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           PR: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           SAME_REPO: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
         run: |
           set -eu
-          # One line per changed file, old name included, so moving a trusted file out of its folder counts.
+          export LC_ALL=C
+          slug='[a-z0-9][a-z0-9-]*'
+          name='[A-Za-z0-9][A-Za-z0-9._-]*'
+          data="^(proposals/$slug/$name\.md|proposals/$slug/fixtures/$name\.json|registry/($slug/)?$name\.md|participants/$name\.md)$"
+          refuse() { echo "$1" >> "$GITHUB_STEP_SUMMARY"; exit 1; }
+
+          # One line per changed file, old name included, so moving a file out of its folder counts.
+          # @tsv escapes a tab, newline or backslash inside a name; the escaped name is not data.
           list="$(gh api --paginate "repos/$REPO/pulls/$PR/files" --jq '.[] | [.filename, (.previous_filename // "")] | @tsv')"
-          # The API lists at most 3,000 files. A list that is not the whole change cannot be judged.
-          total="$(gh api "repos/$REPO/pulls/$PR" --jq '.changed_files')"
+          # The API lists at most 3,000 files, and answers for the newest commit. A list that is not
+          # the whole change, or not this commit's, cannot be judged.
+          now="$(gh api "repos/$REPO/pulls/$PR" --jq '"\(.changed_files) \(.head.sha)"')"
+          total="${now%% *}"
           listed="$(printf '%s' "$list" | grep -c '' || true)"
+          [ "${now#* }" = "$HEAD_SHA" ] || refuse "The pull request moved on while this ran; the run for its newest commit decides."
+          [[ "$total" =~ ^[0-9]+$ && "$listed" =~ ^[0-9]+$ ]] || refuse "The API gave no file count, so this pull request cannot be judged."
           if [ "$total" -ge 3000 ] || [ "$listed" -ne "$total" ]; then
-            echo "The API listed $listed of $total changed files, so this pull request cannot be judged." >> "$GITHUB_STEP_SUMMARY"
-            exit 1
+            refuse "The API listed $listed of $total changed files, so this pull request cannot be judged."
           fi
-          hits="$(printf '%s\n' "$list" | tr '\t' '\n' | grep -E '^(\.github/|evaluation/|scripts/|test/|package\.json$|package-lock\.json$|\.npmrc$|PUBLIC_ALLOWLIST$)' | sort -u || true)"
-          if [ -z "$hits" ]; then echo "No trusted path changed." >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
+
+          outside=""
+          while IFS= read -r path; do
+            [ -n "$path" ] || continue
+            # package.json is JSON, but Node reads it as configuration wherever it lies.
+            if [[ "$path" =~ $data && "${path##*/}" != package*.json ]]; then continue; fi
+            outside="$outside    $path"$'\n'
+          done <<< "${list//$'\t'/$'\n'}"
+
+          if [ -z "$outside" ]; then echo "Only data files changed." >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
           if [ "$SAME_REPO" = "true" ]; then
-            { echo "Trusted paths changed from a branch of this repository:"; printf '%s\n' "$hits" | sed 's/^/- /'; } >> "$GITHUB_STEP_SUMMARY"
+            printf 'From a branch of this repository. Changed outside the data files:\n\n%s' "$outside" | head -n 200 >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
-          { echo "A pull request from another repository changes trusted paths. Do not approve its workflow runs; a maintainer reads this diff first:"; printf '%s\n' "$hits" | sed 's/^/- /'; } >> "$GITHUB_STEP_SUMMARY"
+          printf 'This pull request comes from another repository and changes more than data files. Do not approve its workflow runs. This is not a judgement of the work: code and configuration wait for a maintainer to read them, and code also for the project to meet its conditions for running outside code.\n\n%s' "$outside" | head -n 200 >> "$GITHUB_STEP_SUMMARY"
           exit 1
