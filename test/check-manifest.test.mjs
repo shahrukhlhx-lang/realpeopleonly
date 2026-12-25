@@ -47,6 +47,12 @@ test('fails: a type the registry does not name, an operated type not listed, a m
   has(checkManifest(repo({ manifest: '{' })), /not readable JSON/);
 });
 
+test('fails: a policy, template or page path that is not in the repository; null and web addresses pass', () => {
+  has(withManifest((m) => { m.policies = { release: 'docs/release-policy.md' }; }), /policies\.release names "docs\/release-policy\.md", which is not in this repository/);
+  has(withManifest((m) => { m.submission = { template: '../TEMPLATE.md' }; }), /submission\.template names/);
+  assert.deepEqual(withManifest((m) => { m.policies = { problem: 'problem.md', privacy: 'https://example.org/privacy', agent_mandate: null }; }), []);
+});
+
 test('fails: the index misses an entry, lists one that is gone, or disagrees on claim type or status', () => {
   has(checkManifest(repo({ index: line('a', 'participation') })), /no row for registry\/b\.md/);
   has(checkManifest(repo({ index: line('a', 'participation') + line('b', 'declaration') + line('c', 'space') })), /lists "c"; registry\/c\.md does not exist/);

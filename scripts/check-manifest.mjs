@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The agent manifest says what the files it describes say. Node built-ins only.
+// REG-11 · the agent manifest says what the files it describes say. Node built-ins only.
 //
 // agents/manifest.json is the first thing an agent reads, and it repeats facts whose source is elsewhere in
 // this repository. Each repeated fact is compared with its source; a difference fails with both values:
@@ -8,6 +8,8 @@
 //   registry.claim_types   the values of the `Claim type` rule in registry/README.md, as a set
 //   problem.version        `Statement version` in problem.md
 //   brief.version, .round  `Brief version` and `Round` in brief/brief.md
+//   policies.*, submission.template, pages.source_agents   a repository path exists; null and web addresses are
+//                          left alone (a web address is read on the domain, not here)
 //
 // The index table in registry/README.md is compared too: one row per entry file, the same claim type and the
 // same evidence status as the entry, and an entry's claim type is one the rule names. A count that matched
@@ -73,6 +75,12 @@ export function checkManifest(root = REPO_ROOT) {
     for (const t of listed) if (!src.claimTypes.includes(t)) hits.push(`${MANIFEST} registry.claim_types has "${t}", which ${INDEX} does not name`);
   }
   for (const t of m.registry?.operated_by_realpeopleonly ?? []) if (!listed.includes(t)) hits.push(`${MANIFEST} registry.operated_by_realpeopleonly has "${t}", which its claim_types does not list`);
+
+  const paths = { ...Object.fromEntries(Object.entries(m.policies ?? {}).map(([k, v]) => [`policies.${k}`, v])), 'submission.template': m.submission?.template, 'pages.source_agents': m.pages?.source_agents };
+  for (const [field, p] of Object.entries(paths)) {
+    if (p == null || /^https?:\/\//.test(p)) continue;
+    if (typeof p !== 'string' || path.posix.normalize(p).startsWith('..') || path.isAbsolute(p) || !fs.existsSync(path.join(root, p))) hits.push(`${MANIFEST} ${field} names ${JSON.stringify(p)}, which is not in this repository`);
+  }
 
   // The index table: | [`slug`](./slug.md) | `claim` | operator | status |
   const rows = new Map();
