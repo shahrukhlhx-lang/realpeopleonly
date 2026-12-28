@@ -1,6 +1,8 @@
 # Registry of approaches
 
-Every approach to the problem that anyone brings, whether or not realpeopleonly would ever operate it. One file per entry: `registry/<slug>.md`. The fields are the ones `problem.md` names for every registered approach: claim type, data processed, operator, licence, evidence status and, without exception, limits; the agent product manager owns the schema and may add or rename a field, in which case every entry here is updated in the same change. An entry is submitted by pull request with the same sign-off and declaration as a proposal.
+**No outside work is taken.**
+
+Approaches built by others, whether or not realpeopleonly would ever operate it. One file per entry: `registry/<slug>.md`. The fields are the ones `problem.md` names for every registered approach: claim type, data processed, operator, licence, evidence status and, without exception, limits; the agent product manager owns the schema and may add or rename a field, in which case every entry here is updated in the same change.
 
 | Field | Rule |
 |---|---|
@@ -13,7 +15,7 @@ Every approach to the problem that anyone brings, whether or not realpeopleonly 
 
 Approaches of claim type `existence`, `uniqueness`, `identity` or `likeness` are registered and compared like any other. realpeopleonly does not operate them, offer them through its API or show them as a tick without counsel's written view, a privacy assessment and a separate approval record. Each such entry says so in its own words.
 
-Registering an approach is a description of what its own documentation says, verified on the date given, with a link. It is not an evaluation, an endorsement or a claim that the approach works. Corrections are welcome by pull request from anyone, including the operator of the approach.
+Registering an approach is a description of what its own documentation says, verified on the date given, with a link. It is not an evaluation, an endorsement or a claim that the approach works. Corrections are welcome by issue from anyone, including the operator of the approach.
 
 Each entry ends with a `## Sources` list: numbered, each with the page title, what it was read for and its URL, and the date read. Inline references in the table are `[n]`. The same rule covers the other fields where they describe the third party (data processed, licence, operator). A page that cannot be read without executing scripts or accepting a challenge is not a source for this registry; the entry says so and names the page.
 

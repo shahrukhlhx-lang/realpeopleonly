@@ -1,5 +1,7 @@
 # Automatic improvement and public evaluation
 
+**No outside work is taken, and these rules are not in use.**
+
 **Operating specification 1.5** · Proposed starting rules for one action-level claim. All numerical thresholds below are starting settings to calibrate before production (1.1, 24 December 2026: vocabulary only; 1.2, same day: step 4 names what the claim measures and separates declared automation; 1.3, same day: step 4 adds the caution owed by any method that reads the text of a reply; 1.4, same day: step 2 says what a model family is and is not evidence of, and that a self-operated automated receipt is never a reproduction; 1.5, 25 December 2026: step 2 says a controlled result needs a named, frozen version of the public suite, and *Disputing a receipt* is added; no threshold changed). They describe the evidence a method must earn.
 
 ## What runs automatically
