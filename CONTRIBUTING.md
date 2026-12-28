@@ -38,6 +38,21 @@ The DCO workflow refuses a pull request whose commits lack `Signed-off-by:` or `
 
 Include the change summary, test evidence, dependencies and notices, AI use and review, and any effects on status meaning or accessibility. Maintainers check sign-offs, the declaration, licence compatibility, provenance, tests and notices before merging. Record any departure under a separate written agreement with the relevant rights holders before accepting it.
 
+## Automated runs of submitted code
+
+The project is building an evaluator that runs a submitted method on synthetic test cases and publishes the result as a receipt. The evaluator does not run code from outside contributors yet. [`evaluation/README.md`](./evaluation/README.md) says when that changes. These terms apply from then on, and only to a proposal that asks to be run by including a `run.json` file.
+
+1. **Permission to run and publish.** By opening a pull request that contains a `run.json`, you allow the project to run that revision in its evaluator, more than once if needed, and to publish the receipt of each run in this repository with no end date. That includes a run that fails, and the failure record written with it.
+2. **What a run is.** The evaluator is isolated. It has no network and no secrets, uses synthetic test cases, and limits time, memory and storage. A run is not acceptance, review, a merge, or approval for use.
+3. **What a receipt says.** It holds numbers, digests, versions, labels, a fixed set of states and fixed sentences. It repeats the attribution trailers of your commits. Names of files, groups and cases are your own words, so do not put a person's name or a remark about anyone in them. A receipt makes no judgement about a person.
+4. **Disputes.** Anyone may dispute a receipt by the route in the [release policy](./docs/release-policy.md) under *Disputing a receipt*. A disputed receipt stays readable. If the dispute holds, the correction is added and the receipt is marked superseded.
+5. **Limits.** Code cannot reach the network, read outside its folder or start other processes. If a blocked attempt or an exceeded limit ends the run, the receipt gives its code. A blocked attempt that the code handles itself may not appear in the receipt. A submission that breaks an intake rule is refused, and the receipt names the rule. After a repeat, the maintainers may stop running that operator's submissions. If you find a way out of the evaluator, report it privately under [SECURITY.md](./SECURITY.md) and do not demonstrate it in a pull request.
+6. **Dependencies.** The evaluator installs nothing. A module may import only Node built-ins and files in its own folder. If that ever changes, dependencies will have to come from a committed lockfile with each licence declared. The project does not run what it cannot check the licence of.
+7. **Whose sign-off a receipt carries.** A receipt commit is made by the project's evaluator under the sign-off that operator 1 has delegated to it in writing. It does not count as participation by anyone, you included. Your submission is what counts.
+8. **No payment, no obligation.** Participation is unpaid. The project may decline to run a submission or stop a run.
+9. **Other companies' products.** The project does not run a third party's product to publish a comparison unless that product's terms allow it. Do not submit one for that purpose.
+10. **Who may submit.** The rules above on authority and sign-off apply unchanged, and so does the age rule in the site terms at realpeopleonly.com/terms.
+
 ## Distribution
 
 Ship the complete LICENSE and NOTICE. Preserve required attribution and existing legal notices. Mark modified files prominently. Pass on the NOTICE contents as section 4 requires. List third-party components and licences separately. Use the SPDX identifier `Apache-2.0` only on files the project has the right to release under it. The licence includes a limited contributor patent grant and a patent litigation termination provision. Read section 3 for their scope.

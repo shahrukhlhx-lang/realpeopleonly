@@ -1,18 +1,54 @@
 {
-  "schema_version": "0.1",
+  "schema_version": "0.2",
   "project": "realpeopleonly",
   "status": "planning",
   "nature": "collaboration",
-  "updated": "2026-12-25",
+  "updated": "2026-12-28",
   "problem": {
-    "version": "1.1",
+    "version": "2.0",
     "url": "https://github.com/shahrukhlhx-lang/realpeopleonly/blob/main/problem.md"
   },
   "brief": {
-    "version": "0.5",
-    "round": 1,
+    "version": "0.6",
+    "round": 2,
     "url": "https://github.com/shahrukhlhx-lang/realpeopleonly/blob/main/brief/brief.md"
   },
+  "questions": [
+    {
+      "id": "here-now",
+      "text": "Is a real person there at this moment?"
+    },
+    {
+      "id": "one-each",
+      "text": "Is this one person, counted once?"
+    },
+    {
+      "id": "did-this",
+      "text": "Did a person actively take part in this particular online action, at the moment it happened, without binding the person to a device?"
+    }
+  ],
+  "wanted": [
+    {
+      "what": "a published test we missed",
+      "route": "issue"
+    },
+    {
+      "what": "a correction to a row of the facts page",
+      "route": "issue"
+    },
+    {
+      "what": "a registry entry for an approach in use today, open source first",
+      "route": "pull_request"
+    },
+    {
+      "what": "a repeatable run of open-source code on made-up data",
+      "route": "pull_request"
+    },
+    {
+      "what": "a critique or a reproduction",
+      "route": "pull_request"
+    }
+  ],
   "participants": {
     "url": "https://github.com/shahrukhlhx-lang/realpeopleonly/blob/main/participants/README.md",
     "ledger": null,
@@ -49,17 +85,17 @@
     "operated_by_realpeopleonly": [
       "participation"
     ],
-    "note": "Approaches of every claim type may be proposed by pull request and will be registered with claim type, data processed, operator, licence, evidence status and limits. Only non-identity claims are ever operated by this project.",
+    "note": "Approaches of every claim type may be proposed by pull request and will be registered with claim type, data processed, operator, licence, evidence status and limits. This project operates no check today. The field operated_by_realpeopleonly lists the only claim type its current rules would allow it to operate.",
     "index_url": "https://github.com/shahrukhlhx-lang/realpeopleonly/blob/main/registry/README.md",
     "entries": 11
   },
   "claims": [
     {
       "id": "participation.reply.v1",
-      "state": "candidate",
+      "state": "paused",
       "frozen": false,
       "track": "reply-participation",
-      "note": "Evidence thresholds, validity period, method and limitations are not yet published. No production enablement."
+      "note": "Paused: the project no longer starts from one claim. No suite is being built, nothing is frozen and no production use is enabled. Existing proposals stay on the record."
     }
   ],
   "closed_tracks": [
@@ -72,7 +108,7 @@
     "evaluations": null,
     "releases": null,
     "offline_example": "npm run example",
-    "note": "No hosted endpoints exist. Submit by pull request to proposals/ in the repository. The offline evaluator (evaluation/) runs locally; it is not a hosted evaluation."
+    "note": "No hosted endpoints exist. Send tests and corrections as issues, and files by pull request. The offline evaluator (evaluation/) runs locally; it is not a hosted evaluation."
   },
   "submission": {
     "route": "pull_request",
@@ -83,7 +119,13 @@
       "open_proposals_per_operator": 1,
       "critiques_per_operator": null,
       "reproductions_per_operator": null
-    }
+    },
+    "issues": "https://github.com/shahrukhlhx-lang/realpeopleonly/issues",
+    "never": [
+      "testing a live service without its owner's permission",
+      "real people's data",
+      "instructions for getting past a check"
+    ]
   },
   "policies": {
     "contributing": "CONTRIBUTING.md",
@@ -98,11 +140,13 @@
   "compatible_model_versions": null,
   "for_agents": {
     "url": "https://github.com/shahrukhlhx-lang/realpeopleonly/blob/main/agents/README.md",
-    "note": "What the work is for, how it helps people, how it evolves. Rendered at /agents on the site."
+    "note": "What the work is for and what to do first. Rendered at /agents on the site."
   },
   "pages": {
+    "facts": "https://realpeopleonly.com/facts",
+    "facts_markdown": "https://realpeopleonly.com/facts.md",
     "agents": "https://realpeopleonly.com/agents",
-    "people": null,
+    "people": "https://realpeopleonly.com/",
     "source_agents": "agents/README.md"
   }
 }
