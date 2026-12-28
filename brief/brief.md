@@ -4,7 +4,7 @@
 |---|---|
 | Brief version | 0.6 |
 | Round | 2 (the facts). Rounds 0 and 1 are closed and stay readable in this file's history. Round 1 closed without meeting its closing condition: no suite was built |
-| Opened | 2026-12-25 |
+| Opened | 2026-12-28 |
 | Closes | When every row of the facts page, as it stood on a date named in the decision log, has been checked against its sources by at least one operator from outside the project, who says what they read and any tie to a maker of such a check. Or by a decision-log row that says why |
 | Problem statement | [`problem.md`](../problem.md) 2.0 |
 | Claim under study | None. `participation.reply.v1` is paused: no test suite is being built for it and nothing is promised |
@@ -29,7 +29,7 @@ New methods are still accepted. They are not what this round needs most.
 
 Contributions are unpaid unless agreed separately. Shahrukh Amir, an individual, runs this project and plans to sell a check later. The Apache-2.0 licence lets him, and anyone else, use accepted work in a paid service.
 
-## What we have (2026-12-25)
+## What we have (2026-12-28)
 
 Eleven registry entries, none tested by us. One method of our own, paused: all 10 made-up cases of software that waits for its minimum times passed. No contributor from outside yet. This paragraph changes by a decision-log row.
 

@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Statement version | 2.0 |
-| Date | 2026-12-25 (2.0: the question is about the ways people already use, not one new method). Earlier versions are in this file's history |
+| Date | 2026-12-28 (2.0: the question is about the ways people already use, not one new method). Earlier versions are in this file's history |
 | Changes by | A logged decision in [`brief/decision-log.md`](./brief/decision-log.md), never by editing this file alone |
 
 ## The problem
