@@ -1,5 +1,7 @@
 # Proposal · <title>
 
+**No outside work is taken.**
+
 | Field | Value |
 |---|---|
 | Slug | `<slug>` |
@@ -25,7 +27,7 @@ Name the one question this answers and say precisely what a good result would me
 - `one-each` is about counting one person once. It does not need the person's name, and a result must not be presented as proof of who somebody is.
 - For `participation.reply.v1`, state the meaning for one reply, in one app, under one displayed rule. Identity, uniqueness, age, authorship, honesty and future behaviour are outside that claim.
 
-An entry here is a record. It does not make a method part of any service. That needs its own reviewed claim and the [release policy](../docs/release-policy.md). The licence still lets anyone, including this project, use what you contribute in a paid service.
+An entry here is a record. It does not make a method part of any service. That needs its own reviewed claim and the [release policy](../docs/release-policy.md).
 
 ## Method
 
@@ -59,4 +61,4 @@ Dependencies with versions and licences. Patent constraints you know about. Requ
 
 ## Open questions
 
-What the next contributor should test. Each item is something concrete another operator can run.
+What to test next. Each item is something concrete.

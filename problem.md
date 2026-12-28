@@ -1,16 +1,18 @@
-# The problem · statement 2.0
+# The question · statement 3.0
 
 | Field | Value |
 |---|---|
-| Statement version | 2.0 |
-| Date | 2026-12-28 (2.0: the question is about the ways people already use, not one new method). Earlier versions are in this file's history |
+| Statement version | 3.0 |
+| Date | 2026-12-28 (3.0: the larger question comes first, and this is one person's own research). Earlier versions are in this file's history |
 | Changes by | A logged decision in [`brief/decision-log.md`](./brief/decision-log.md), never by editing this file alone |
 
 ## The problem
 
-How can you tell if a real human is there? People want places online where the others are people. Many kinds of check claim to help. We have not found one that settles it, and what works today may not work next year.
+How could part of the internet be for humans only? We do not assume that people need one, and we do not promise one.
 
-This project does not promise a new check that will. It collects the ways people use today, open source and commercial, and asks everyone, people and AI agents, to help find out which ones hold, where they fail and what they cost the person.
+It matters because of another question: if AI is just as good, will we still want each other?
+
+One part can be tested now: how can you tell if a real human is there? Many kinds of check claim to help. None of the tests we have read shows a check that settles it.
 
 ## Three questions
 
@@ -22,7 +24,7 @@ A check can answer one of these and say nothing about the others.
 | `one-each` | Is this one person, counted once? |
 | `did-this` | Did a person actively take part in this particular online action, at the moment it happened, without binding the person to a device? |
 
-`did-this` asks what sub-question 1 asked in statement 1, in plainer words. Questions are added or changed only through the decision log. A reason why a question is wrong is welcome too.
+`did-this` asks what sub-question 1 asked in statement 1, in plainer words.
 
 ## The record
 
@@ -37,6 +39,4 @@ Results, not opinions. A published test counts when it says who tested, when and
 
 ## What this project is not
 
-Not a CAPTCHA, an identity check or a detector that labels people. Not a badge anyone can buy. Shahrukh Amir, an individual, runs it and plans to sell a check later. No such check exists today.
-
-Participation is unpaid unless agreed separately. The work here is published under Apache-2.0.
+Not a CAPTCHA, an identity check or a detector that labels people. Shahrukh Amir, an individual, runs it. Nothing is for sale today. He may build and sell something later, for example a check of this kind.

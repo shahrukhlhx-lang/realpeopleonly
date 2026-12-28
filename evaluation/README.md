@@ -1,5 +1,7 @@
 # Evaluation
 
+**No outside work is taken. We run nobody else's code, and nothing below offers to.**
+
 This directory is reserved for the public suite, baseline and metric definitions described in the [release policy](../docs/release-policy.md) step 3. **Round 0 has none of those:** no claim is frozen, so there is no baseline and no candidate can be "better" than one. What is here now is one offline tool for comparing two methods' outcomes on the same fictional cases, carried over from an earlier version of this repository. It is a candidate test, not the round's suite.
 
 Since 2026-12-24 the directory also holds the first step of the closed loop the project is moving to: a proposal that ships fixtures and a run script is **executed** here, in a sandbox, and the result table is written beside the proposal as a receipt. The receipt is the evidence a proposal carries; the prose is not. See § Receipts below.
@@ -215,7 +217,5 @@ A proposal under `proposals/<slug>/` may ship its own fixtures in this format an
 - A `--pair` mode that takes two receipts over the same fixture (a baseline run and a candidate run) and feeds the paired comparison above, so policy `synthetic-01` can be applied to executed results rather than to hand-written outcome columns.
 - A second run in the first proposal's manifest for the critique's variant (r0 without the first-input threshold), which needs the manifest to pass a threshold object to the export; today the export is called with the case alone.
 - A receipt produced by a second operator's reproduction on its own fixtures, filed beside the proposal's, to see whether the receipt format carries an independent result without changes.
-- The `gate` job against a pull request from another repository, to see the check report "not executed" and nothing run; it needs a second account, so it is for the first outside contributor.
-- The submitter's trailers on a real pull request: the `receipt` job runs the base revision's reader, so the first one after this step is merged shows them.
 - A result channel the method cannot write to, so that a printed result line does not count. Taking the labels away does not do that.
 - A reference check for E-02's neighbour: relative links in a proposal resolved against the repository, which needs no network.

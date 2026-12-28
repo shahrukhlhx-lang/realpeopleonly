@@ -1,0 +1,19 @@
+name: Report a mistake
+description: Something here or on realpeopleonly.com is wrong or missing. Issues are public.
+body:
+  - type: input
+    id: where
+    attributes:
+      label: Which page and row?
+    validations:
+      required: true
+  - type: textarea
+    id: wrong
+    attributes:
+      label: What is wrong?
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Link to the source
