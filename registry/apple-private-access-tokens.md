@@ -12,7 +12,7 @@
 
 ## Sources
 
-Read on 2026-12-24 unless stated; the quotation marks in the table are verbatim from these pages.
+Read again on 2026-12-25 unless stated (first read 2026-12-23); the quotation marks in the table are verbatim from these pages.
 
 1. Apple Developer News, "Challenge: Private Access Tokens" (the note; purpose statement, supported systems, issuers, challenge structure, header, fallback instruction). https://developer.apple.com/news/?id=huqjyh7k
 2. Apple, WWDC22 session "Replace CAPTCHAs with Private Access Tokens" (linked from [1]; not read for this entry). https://developer.apple.com/videos/play/wwdc2022/10077/

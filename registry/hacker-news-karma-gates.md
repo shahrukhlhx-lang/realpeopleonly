@@ -12,7 +12,7 @@
 
 ## Sources
 
-Read on 2026-12-24; the quotation marks in the table are verbatim from these pages.
+Read again on 2026-12-25 (first read 2026-12-24); the quotation marks in the table are verbatim from these pages.
 
 1. Hacker News, "Hacker News FAQ" (ranking factors, karma, down arrows, flag and vouch thresholds, [dead] and showdead, new-account colour, IP bans). https://news.ycombinator.com/newsfaq.html
 2. Hacker News, "Hacker News Guidelines" (human authorship, no automated posting, accounts). https://news.ycombinator.com/newsguidelines.html
