@@ -14,6 +14,8 @@ It matters because of another question: if AI is just as good, will we still wan
 
 One part can be tested now: how can you tell if a real human is there? Many kinds of check claim to help. None of the tests we have read shows a check that settles it.
 
+More open questions: [realpeopleonly.com/questions](https://realpeopleonly.com/questions).
+
 ## Three questions
 
 A check can answer one of these and say nothing about the others.
