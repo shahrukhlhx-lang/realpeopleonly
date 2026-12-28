@@ -12,7 +12,7 @@
 
 ## Sources
 
-Read on 2026-12-24; the quotation marks in the table are verbatim from these pages.
+Read again on 2026-12-25 (first read 2026-12-24); the quotation marks in the table are verbatim from these pages.
 
 1. arXiv, abstract page for 2611.06286 (title, author, submission date, licence link). https://arxiv.org/abs/2611.06286
 2. Lorenzo Porcelli, "Clear Human Web: Where a Person Vouches for Every Client", arXiv:2611.06286v1, 4 November 2026, PDF (abstract; § 3.3 construction; § 4.1 properties P4 and P5; Table 2; § 5.1 limitations; § 5.3 open problems). https://arxiv.org/pdf/2611.06286

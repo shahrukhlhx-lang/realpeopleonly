@@ -12,7 +12,7 @@
 
 ## Sources
 
-Read on 2026-12-24; the quotation marks in the table are verbatim from these pages.
+Read again on 2026-12-25 (first read 2026-12-24); the quotation marks in the table are verbatim from these pages.
 
 1. Mastodon documentation, "Signing up for an account" (the three registration modes). https://docs.joinmastodon.org/user/signup/
 2. Mastodon documentation, "Configuring your environment", entry `DISABLE_AUTOMATIC_SWITCHING_TO_APPROVED_REGISTRATIONS` (automatic switch to approval on an unattended server). https://docs.joinmastodon.org/admin/config/

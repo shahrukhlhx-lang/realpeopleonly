@@ -12,7 +12,7 @@
 
 ## Sources
 
-Read on 2026-12-24; the quotation marks in the table are verbatim from these pages.
+Read again on 2026-12-25 (first read 2026-12-24); the quotation marks in the table are verbatim from these pages.
 
 1. PRUF, home page (requirements line, capture-details sentence, "Proof of humanity without proof of identity"). https://pruf.net/
 2. PRUF, "About PRUF" (what the app does, company, beta size, permissions asked). https://pruf.net/about
