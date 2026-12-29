@@ -1,0 +1,76 @@
+Run on 2026-12-29 08:02 UTC. SHA-256 of what runs:
+  plan.md    53d6eabe6c552999c8c2e53d7f01a41066ad007358fb2714477c6e28409a8fc9
+  count.py   9b763a922befa5ed14a46fcffcec9ab8308a11e0b4d0c9dc5405c550f2d14e94
+  second.py  5fa44d3f54c6156ee5a2aa80ab770bfa9bd39a1e4e3da9f555b42d3005d0a9e6
+  both.py    3335379c2dfa3153f21ce5add308917dcbb4eac51640575a36de4968c8ce7433
+
+The file is the right one. 981 people: 310 + 337 + 334. All twelve totals fit the paper.
+
+People who first chose only a human for personal problems, in the group assigned personal conversations
+
+The counts differed, but we cannot tell which choice was more likely.
+Both a human and AI: 34. AI alone: 19.
+Counted the second way, this could be different. We cannot show it without showing a small count.
+Test, first way: exact two-sided binomial test against an equal split, p = 0.0534.
+The guess that more people add AI than switch to AI alone was right.
+
+==============================================================================
+FIRST WAY: a named choice together with 'no preference' is a mixed answer
+
+Personal: the changes
+  Human only -> AI only              19 (9.8%)
+  Human only -> Both                 34 (17.6%)
+  Human only -> Human only           not shown, a small count could be calculated
+  AI only -> Human only              not shown, a small count could be calculated
+  Human only or both -> AI only      30 (percentage not shown, a small count could be calculated)
+  Left out of Human only             mixed on day 28: fewer than 10, missing on day 28: fewer than 10
+  Both on day 28, everybody          72
+
+Non-personal: the changes
+  Human only -> AI only              15 (6.3%)
+  Human only -> Both                 20 (8.4%)
+  Human only -> Human only           not shown, a small count could be calculated
+  AI only -> Human only              15
+  Human only or both -> AI only      not shown, a small count could be calculated
+  Left out of Human only             mixed on day 28: fewer than 10, missing on day 28: fewer than 10
+  Both on day 28, everybody          34
+
+Open-ended: the changes
+  Human only -> AI only              19 (8.5%)
+  Human only -> Both                 39 (17.5%)
+  Human only -> Human only           not shown, a small count could be calculated
+  AI only -> Human only              not shown, a small count could be calculated
+  Human only or both -> AI only      33 (percentage not shown, a small count could be calculated)
+  Left out of Human only             mixed on day 28: fewer than 10, missing on day 28: fewer than 10
+  Both on day 28, everybody          62
+
+Personal minus Non-personal (95% interval: Newcombe)
+  Human only -> AI only              3.5 percentage points (-1.7 to 9.1), uncertain: zero is inside
+  Human only -> Both                 9.2 percentage points (2.8 to 15.8), zero is outside
+
+==============================================================================
+SECOND WAY: a mixed answer counts as the choice that was named
+
+Personal: the changes
+  Human only -> AI only              the first way, or up to 9 more
+  Human only -> Both                 the first way, or up to 9 more
+  Human only or both -> AI only      not shown, a small count could be calculated
+
+Non-personal: the changes
+  Human only -> AI only              the first way, or up to 9 more
+  Human only -> Both                 the first way, or up to 9 more
+  Human only or both -> AI only      not shown, a small count could be calculated
+
+Open-ended: the changes
+  Human only -> AI only              the first way, or up to 9 more
+  Human only -> Both                 the first way, or up to 9 more
+  Human only or both -> AI only      not shown, a small count could be calculated
+
+The full tables are not shown: 36 counts in a group of 310 to 337 cannot all be 10 or more.
+
+These are answers to a survey question, not what people did. Every group talked with an AI,
+so this does not show that AI was the cause.
+
+==============================================================================
+THE SECOND PROGRAM
+The same: all 216 counts, the test for chance and both intervals.

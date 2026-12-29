@@ -20,12 +20,13 @@ One at a time, in this order.
 
 ### 1. Who added AI, and who switched to only an AI?
 
-In a [published study](https://arxiv.org/abs/2608.23196), done with OpenAI, 981 people talked with an AI for four weeks. We count how those who first chose only a human for personal problems chose at the end.
+In a [published study](https://arxiv.org/abs/2608.23196), done with OpenAI, 981 people talked with an AI for four weeks. We counted how those who first chose only a human for personal problems chose at the end.
 
 - **Our guess:** more people added the AI and kept a human (36) than switched to only an AI (24), in the group that was given personal topics.
 - **What decides:** those two counts. If as many or more switched, our guess is wrong.
+- **The answer:** our guess was right, but the test is uncertain. 34 added the AI and kept a human (we guessed 36), 19 switched to only an AI (we guessed 24). If the two changes were equally likely, a split at least this uneven in either direction would occur about 5.3 times in 100, so we cannot tell which choice was more likely. [The result, with our doubts](./who-switched/result.md).
 - **Plan public since:** the moment this page was added; [GitHub's own record](https://github.com/shahrukhlhx-lang/realpeopleonly/activity) shows the time. The [history of the plan](https://github.com/shahrukhlhx-lang/realpeopleonly/commits/main/attempts/who-switched/plan.md) shows every change since.
-- **How it stands:** [plan](./who-switched/plan.md), [program](./who-switched/count.py) and [how to check it yourself](./who-switched/check-yourself.md) are ready. Two programs count, written by our AI agents on models of two companies; [the second one](./who-switched/second.py) had seen nothing of this project except the plan and [its order](./who-switched/second-task.md). [One run](./who-switched/both.py) compares them. We have not opened the data. Others could, since August 2026, so that is our word and not a proof.
+- **How it stands:** done. The count ran once, on 29 December 2026 at 08:02 UTC, after the [plan](./who-switched/plan.md) and the [program](./who-switched/count.py) were public. You can [check it yourself](./who-switched/check-yourself.md). Two programs counted, written by our AI agents on models of two companies; [the second one](./who-switched/second.py) had seen nothing of this project except the plan and [its order](./who-switched/second-task.md). [One run](./who-switched/both.py) compared them, and they got the same. We had not opened the data before. Others could, since August 2026, so that is our word and not a proof.
 
 The plan names some files and saved versions that are not public. It is unchanged, so that its fingerprint stays the same.
 
