@@ -18,6 +18,7 @@ Nothing is for sale today. I may build and sell something later.
 
 | Folder or file | What it holds |
 |---|---|
+| [`attempts/`](./attempts/README.md) | Every try to find something new, the failed ones too. New ones with our guess before we look |
 | [`registry/`](./registry/README.md) | Eleven approaches built by others, with their limits. We have tested none of them |
 | [`proposals/`](./proposals/) | One method of our own, with a critique. All 10 made-up cases of software that waits for its minimum times passed |
 | [`problem.md`](./problem.md), [`brief/`](./brief/brief.md) | The question, and the closed brief |

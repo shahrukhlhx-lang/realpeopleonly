@@ -39,6 +39,7 @@ export const ALLOWED_PATHS = [
   'participants/**',
   'agents/manifest.json', 'agents/README.md', 'agents/schemas/**',
   'evaluation/**',
+  'attempts/README.md', 'attempts/*/*.md', 'attempts/*/*.py',   // plans and programs only: no data file may enter
   'scripts/**',
   'src/**', 'test/**', 'fixtures/**',
 ];
