@@ -69,6 +69,11 @@ test('PUB-00 path rules: private-pack names and off-list paths fail, published p
   assert.equal(checkPath('attempts/who-switched/printed-2026-12-30.txt')?.id, 'PUB-00');
   assert.equal(checkPath('attempts/x/printed-2026-12-29.txt')?.id, 'PUB-00');
   assert.equal(checkPath('attempts/who-switched/participants.txt')?.id, 'PUB-00');
+  assert.equal(checkPath('attempts/human-only-rule/run.mjs'), null);   // the programs of try 2, by name
+  assert.equal(checkPath('attempts/human-only-rule/other.mjs')?.id, 'PUB-00');
+  assert.equal(checkPath('attempts/x/run.mjs')?.id, 'PUB-00');
+  assert.equal(checkPath('attempts/human-only-rule/records.jsonl')?.id, 'PUB-00');
+  assert.equal(checkPath('attempts/runs/runs/001/out.jsonl')?.id, 'PUB-00');
   assert.equal(checkPath('test/check-public.test.mjs'), null);
 });
 

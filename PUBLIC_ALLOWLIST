@@ -4,3 +4,5 @@
 # Negated and policy uses ("never put private reports in the repository") are judged here
 # by a person, never by the scanner. Keep this file short: every line is a decision.
 PUB-02 attempts/who-switched/plan.md "The lawyer's words (28 December 2026, T-117)"   # a note number that gives nothing away, the note itself is not public; the plan was fixed with it and must keep its fingerprint
+PUB-04 attempts/human-only-rule/agents.mjs "/Users/Shared/desk"   # the empty folder the agents work in; it names nobody, and the plan must say what they can see
+PUB-04 attempts/human-only-rule/plan.md "/Users/Shared/desk"   # the same folder, in the plan
