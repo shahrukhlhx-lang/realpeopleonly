@@ -41,7 +41,7 @@ export const ALLOWED_PATHS = [
   'evaluation/**',
   'attempts/README.md', 'attempts/*/*.md', 'attempts/*/*.py',   // plans, results and programs only: no data file may enter
   'attempts/who-switched/printed-2026-12-29.txt',   // the page the count printed, counts under 10 hidden: this one file, no other .txt
-  ...['agents', 'browser', 'compare', 'count-claude', 'count-codex', 'forms', 'limits', 'look', 'made-up', 'order', 'records', 'robots', 'run'].map((f) => `attempts/human-only-rule/${f}.mjs`),   // the programs of try 2, by name: no record of a run
+  ...['agents', 'browser', 'compare', 'count-claude', 'count-codex', 'fill', 'forms', 'limits', 'look', 'made-up', 'order', 'readers', 'records', 'robots', 'run', 'test-claude', 'test-codex'].map((f) => `attempts/human-only-rule/${f}.mjs`),   // the programs of try 2, by name: no record of a run
   'scripts/**',
   'src/**', 'test/**', 'fixtures/**',
 ];
