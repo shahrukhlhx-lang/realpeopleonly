@@ -64,7 +64,11 @@ test('PUB-00 path rules: private-pack names and off-list paths fail, published p
   assert.equal(checkPath('attempts/README.md'), null);
   assert.equal(checkPath('attempts/x/plan.md'), null);
   assert.equal(checkPath('attempts/x/count.py'), null);
-  assert.equal(checkPath('attempts/x/participants.csv')?.id, 'PUB-00');   // plans and programs only, no data file
+  assert.equal(checkPath('attempts/x/participants.csv')?.id, 'PUB-00');   // plans, results and programs only, no data file
+  assert.equal(checkPath('attempts/who-switched/printed-2026-12-29.txt'), null);   // the printed page of the count, by name
+  assert.equal(checkPath('attempts/who-switched/printed-2026-12-30.txt')?.id, 'PUB-00');
+  assert.equal(checkPath('attempts/x/printed-2026-12-29.txt')?.id, 'PUB-00');
+  assert.equal(checkPath('attempts/who-switched/participants.txt')?.id, 'PUB-00');
   assert.equal(checkPath('test/check-public.test.mjs'), null);
 });
 

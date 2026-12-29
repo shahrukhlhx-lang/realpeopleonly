@@ -19,7 +19,7 @@ You need Python 3.8 or newer. Put `count.py` beside the file and type:
 
 It first checks that you have the right file. If something does not fit, it stops and says what. Otherwise the number stands at the top, after "AI alone".
 
-Counts under 10 are hidden, and so is every number that would give one away. We used the program only like this. If you want to see all counts, also the small ones, type:
+Counts under 10 are hidden, and so is every number that would give one away together with the paper's totals. We used the program only like this. If you want to see all counts, also the small ones, type:
 
     python3 count.py participants.csv --every-count
 

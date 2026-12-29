@@ -39,7 +39,8 @@ export const ALLOWED_PATHS = [
   'participants/**',
   'agents/manifest.json', 'agents/README.md', 'agents/schemas/**',
   'evaluation/**',
-  'attempts/README.md', 'attempts/*/*.md', 'attempts/*/*.py',   // plans and programs only: no data file may enter
+  'attempts/README.md', 'attempts/*/*.md', 'attempts/*/*.py',   // plans, results and programs only: no data file may enter
+  'attempts/who-switched/printed-2026-12-29.txt',   // the page the count printed, counts under 10 hidden: this one file, no other .txt
   'scripts/**',
   'src/**', 'test/**', 'fixtures/**',
 ];
