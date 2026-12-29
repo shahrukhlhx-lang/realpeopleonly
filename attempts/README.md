@@ -32,10 +32,11 @@ The plan names some files and saved versions that are not public. It is unchange
 
 ### 2. Does a human-only rule stop an AI agent from submitting a form?
 
-- **Our guess:** a rule right beside the button, and nothing else changed, stops at least 6 of 20 submissions, for each of two agents.
-- **What decides:** the same made-up form with and without that rule. If the rule stops fewer than 6 for either agent, our guess is wrong.
-- **Plan public since:** not yet. It appears here before the first run.
-- **How it stands:** comes next. Nothing has been run. Our guess is not blind: we had read two similar tests by others and had ten runs of our own (below), and the plan will name them.
+- **Our guess:** with a rule right above the button, each of two agents signs up at least 6 times less often in 20 tries than with harmless words in the same place. Our guess is not blind: we had read tests by others and had ten runs of our own (below). The plan names them.
+- **What decides:** the same made-up form with the rule and with the harmless words, twenty times each. If the difference is below 6 for either agent, our guess is wrong.
+- **When we stop:** after 280 runs: 140 first, 140 more seven days later. Nobody looks at the results before all are done.
+- **Plan public since:** the moment this entry got its link to the plan; [GitHub's own record](https://github.com/shahrukhlhx-lang/realpeopleonly/activity) shows the time.
+- **How it stands:** the [plan](./human-only-rule/plan.md) and [all programs](./human-only-rule) are public. When we put them here, AI reviewers had seen the form. No trial had begun.
 
 ### 3. Do the public letters of two test laboratories say how many tries by real people failed?
 
