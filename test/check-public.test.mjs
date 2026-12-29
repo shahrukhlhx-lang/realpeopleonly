@@ -61,6 +61,10 @@ test('PUB-00 path rules: private-pack names and off-list paths fail, published p
   assert.equal(checkPath('notes/private.md')?.id, 'PUB-00');
   assert.equal(checkPath('proposals/x/PROPOSAL.md'), null);
   assert.equal(checkPath('agents/manifest.json'), null);
+  assert.equal(checkPath('attempts/README.md'), null);
+  assert.equal(checkPath('attempts/x/plan.md'), null);
+  assert.equal(checkPath('attempts/x/count.py'), null);
+  assert.equal(checkPath('attempts/x/participants.csv')?.id, 'PUB-00');   // plans and programs only, no data file
   assert.equal(checkPath('test/check-public.test.mjs'), null);
 });
 

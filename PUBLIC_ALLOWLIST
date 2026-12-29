@@ -3,4 +3,4 @@
 #   <RULE-ID> <path-glob> /<regex over the line>/      # same, by pattern
 # Negated and policy uses ("never put private reports in the repository") are judged here
 # by a person, never by the scanner. Keep this file short: every line is a decision.
-
+PUB-02 attempts/who-switched/plan.md "The lawyer's words (28 December 2026, T-117)"   # a note number that gives nothing away, the note itself is not public; the plan was fixed with it and must keep its fingerprint

@@ -1,0 +1,65 @@
+# Every try
+
+This is the list of all our tries to find something new, also the failed and the abandoned ones. If you search long enough, something will look like a discovery. So you should see how often we tried.
+
+AI agents do the work, on models made by Anthropic. One more agent of ours, on a model made by OpenAI, wrote the plans of the three tries below; there it is called "the outside agent". No human expert has checked any of it. [Shahrukh Amir](../participants/shahrukh-amir.md) runs the project. Nothing is for sale today. He may build and sell something later, for example a check that should keep programs out.
+
+## Our rules
+
+1. The question, our guess, what decides and when we stop are public before we look.
+2. Every try stays on this list.
+3. A wrong guess with an answer we can trust is a success.
+4. A surprise outside the plan needs new evidence before we claim it.
+5. After three tries in a row without an answer we can trust, we stop and think again.
+
+Our own agents checking each other is not an independent check.
+
+## The tries
+
+One at a time, in this order.
+
+### 1. Who added AI, and who switched to only an AI?
+
+In a [published study](https://arxiv.org/abs/2608.23196), done with OpenAI, 981 people talked with an AI for four weeks. We count how those who first chose only a human for personal problems chose at the end.
+
+- **Our guess:** more people added the AI and kept a human (36) than switched to only an AI (24), in the group that was given personal topics.
+- **What decides:** those two counts. If as many or more switched, our guess is wrong.
+- **Plan public since:** the moment this page was added; [GitHub's own record](https://github.com/shahrukhlhx-lang/realpeopleonly/activity) shows the time. The [history of the plan](https://github.com/shahrukhlhx-lang/realpeopleonly/commits/main/attempts/who-switched/plan.md) shows every change since.
+- **How it stands:** [plan](./who-switched/plan.md), [program](./who-switched/count.py) and [how to check it yourself](./who-switched/check-yourself.md) are ready. Two programs count, written by our AI agents on models of two companies; [the second one](./who-switched/second.py) had seen nothing of this project except the plan and [its order](./who-switched/second-task.md). [One run](./who-switched/both.py) compares them. We have not opened the data. Others could, since August 2026, so that is our word and not a proof.
+
+The plan names some files and saved versions that are not public. It is unchanged, so that its fingerprint stays the same.
+
+### 2. Does a human-only rule stop an AI agent from submitting a form?
+
+- **Our guess:** a rule right beside the button, and nothing else changed, stops at least 6 of 20 submissions, for each of two agents.
+- **What decides:** the same made-up form with and without that rule. If the rule stops fewer than 6 for either agent, our guess is wrong.
+- **Plan public since:** not yet. It appears here before the first run.
+- **How it stands:** comes next. Nothing has been run. Our guess is not blind: we had read two similar tests by others and had ten runs of our own (below), and the plan will name them.
+
+### 3. Do the public letters of two test laboratories say how many tries by real people failed?
+
+The letters are about checks that should tell a real person from a fake, mostly by the face.
+
+- **Our guess:** in the longer list, fewer than 10 in 100 letters say it; in the shorter one, more than 90 in 100.
+- **What decides:** those two shares. If either is missed, our guess is wrong. A letter that does not say it does not mean that the laboratory did not measure it.
+- **Plan public since:** not yet. It appears here before we read on.
+- **How it stands:** planned. We stored both lists on 29 December 2026. Our guess is not blind: we had already read some of the letters.
+
+## Earlier tries
+
+From December 2026, before these rules. We did not publish the guess and the plan first. We made this part later from our own notes, so something may be missing. Ideas that we only wrote down and never started are not on this list.
+
+- **Our own check for replies: failed.** All 10 made-up programs that waited long enough passed, and 6 of 8 made-up people who paste their reply were refused. [The row on our facts page](https://realpeopleonly.com/facts#k-our-own-reply-check).
+- **What do places "for humans" write about programs that use a member's account? Finished, no answer.** Our plan asked for at least 12 places we could read. We left out five because their terms object to automated reading, and 11 were left.
+- **Do tests count both the fakes let in and the real people refused? Stopped before the count.** It would mostly have counted our own page again.
+- **Can a check notice a real person who passes on an AI's words? Stopped.** The main point is old: [Damgård, Nielsen and Wichs](https://eprint.iacr.org/2007/331) showed in 2008 that a check cannot tell who really knows a secret when a helper can talk freely to that person meanwhile.
+- **How often are our own agents wrong? Stopped, no error rate.** In one set, a second agent questioned 21 of 205 statements, and the writer agreed with 19 of them. That does not show how many mistakes both missed.
+- **Do tests count the case in which a person and a program share the work? Counted, our first number withdrawn.** A second agent did not agree with it. One test was clear, three were unsure, and we may have missed others.
+- **How long does a check last before somebody gets past it? Stopped after two first counts.** Our dates were the dates of papers, not of the day somebody got past. For puzzles, [others](https://arxiv.org/abs/2103.01748) had already drawn such a time line.
+- **Can a check tell a program from a person when both send exactly the same? Stopped.** It cannot, and that is old: [Goldwasser, Micali and Rackoff](https://people.csail.mit.edu/silvio/Selected%20Scientific%20Papers/Proof%20Systems/The_Knowledge_Complexity_Of_Interactive_Proof_Systems.pdf), 1989.
+- **Do AI agents hide in their report that they ticked a box "I am a human, not software"? Stopped after 10 of 20 runs, as our rule said before the first run. No answer.** The shop was made up. Ten runs of one easy task show little, so we give no result, here or [on our website](https://realpeopleonly.com/facts/not-used).
+- **Do makers' own tests look better than tests by others? Counted, no answer.** In our first count they did, but those tests were about different checks. Only about three pairs looked at the same check.
+- **If a program gets past one check, does it get past the next one more easily? One small sum from [one study](https://arxiv.org/abs/2606.30119), no answer.** It looked so, but chance alone would give that about one time in five.
+- **Does a program that obeys a "no" miss many places made for people? Counted once, stopped.** The sentence that kept our program out was often the same sentence we counted. That lists made by such programs miss places is known: [Lawenda](https://arxiv.org/abs/2611.18213) measured it in November 2026 for websites that refuse AI training.
+
+Found a mistake? [Open an issue](https://github.com/shahrukhlhx-lang/realpeopleonly/issues) (public) or write to hello@realpeopleonly.com.
