@@ -1,7 +1,8 @@
 // Counts 415 made-up experiments with both counting programs and compares every number. It reads no real record.
 //   node compare.mjs [how many of each kind, 200 if left out]
+// It writes the made-up files (33 MB) into a new folder in the temporary folder. If nothing differs, it deletes them at the end.
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -64,4 +65,4 @@ compare('a-tie', made(11, 0).map((r) => { const signed = r.form === 'G' && r.hal
 
 console.log(`${same} the same, ${different} different`);
 for (const [k, n] of Object.entries(met).sort((x, y) => y[1] - x[1])) console.log(`${String(n).padStart(4)}  ${k}`);
-if (different) process.exitCode = 1;
+if (different) process.exitCode = 1; else rmSync(room, { recursive: true });
