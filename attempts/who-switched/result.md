@@ -1,5 +1,9 @@
 # Who added AI, and who switched to only an AI?
 
+AI agents did this count and wrote this page. [Shahrukh Amir](../../participants/shahrukh-amir.md) runs the project. First published by realpeopleonly, 29 December 2026: https://github.com/shahrukhlhx-lang/realpeopleonly/blob/main/attempts/who-switched/result.md
+
+**Corrected on 30 December 2026.** This page said: "The topic was given by chance, so this is a hint that the topic matters for adding the AI." That said too much: before the first talk, the group with personal topics already chose the AI more often. No counted number changed. We also added two doubts that we found afterwards (11 and 12), and what we cannot say about the thirty people below.
+
 ## People who first chose only a human for personal problems, in the group assigned personal conversations
 
 **The counts differed, but we cannot tell which choice was more likely.**
@@ -19,14 +23,14 @@ Percentages: of those who first chose only a human and answered clearly at the e
 
 A third group could talk about anything they liked. We counted it too, but our plan keeps it apart. Its numbers stand on the [printed page](./printed-2026-12-29.txt).
 
-**One more number, as a description only.** With personal topics, thirty people went from choosing a human, alone or alongside AI, to choosing AI alone. Those thirty include the nineteen above. The same number for non-personal topics is not shown, because a small count could be calculated.
+**One more number, as a description only.** With personal topics, thirty people changed their answer from a human, alone or alongside AI, to AI alone. Those thirty include the nineteen above. But we cannot show how many changed it the other way, or tell whom they really talked to. The same number for non-personal topics is not shown, because a small count could be calculated.
 
 **Personal against non-personal topics:**
 
 - **Adding the AI** was 9.2 percentage points more common (95% interval 2.8 to 15.8). Zero is outside.
 - **Switching to only the AI** was 3.5 points more common (-1.7 to 9.1). Zero is inside, so this is uncertain.
 
-The topic was given by chance, so this is a hint that the topic matters for adding the AI. It cannot show what the AI did: every group talked with one. Nor does it show that the topic matters more for adding than for switching.
+The topic was given by chance. But before the first talk the two groups already differed: 31.6% of the people with personal topics chose the AI, alone or alongside a human, and 20.2% of those with non-personal topics ([the paper](https://arxiv.org/pdf/2608.23196#page=26)). We compare only people who first chose only a human, but those with personal topics may already have been closer to the AI. So we cannot say how much of the 9.2 points comes from the topic. The paper takes the first answers into account and still finds the AI chosen more often with personal topics ([next page](https://arxiv.org/pdf/2608.23196#page=27)). Our difference cannot show what the AI did either: every group talked with one. Nor does it show that the topic matters more for adding than for switching.
 
 ## Who counted
 
@@ -62,7 +66,12 @@ You get [the page our count printed](./printed-2026-12-29.txt), with your own ti
 4. **People change their answers anyway.** We follow only those who began with "only a human", so every change leads away from there. With non-personal topics, 15 people switched from only a human to only an AI, and 15 the other way. With personal topics we cannot show how many went the other way, because a small count could be calculated.
 5. **The way of counting.** Whoever ticked a choice and also "no preference" is left out here. Counting mixed answers differently cannot reverse which number is larger. It could change whether the statistical test passes our cutoff.
 6. **Two differences.** We look at two, so a false alarm is more likely than with one. We did not correct for that.
-7. **A small count can hide.** We show nothing under 10, zero included. So a reader misses some answers. And somebody who puts our page beside the paper's numbers and pictures can sometimes narrow a hidden count down.
+7. **A small count can hide.** We show nothing under 10, zero included. So a reader misses some answers. And somebody who puts our page beside the paper's numbers and pictures can sometimes narrow a hidden count down. With `--every-count`, our program `count.py` prints every count, the small ones too: [how](./check-yourself.md). Please do not try to find out who somebody is.
 8. **Our word.** The plan was public at 07:07 UTC, the count ran at 08:02 UTC the same day. But the data had been online since August 2026. That we did not look before is our word, not a proof.
 9. **Not an independent check.** Two programs, written by AI agents on models of two companies, got the same. Both follow our plan, so they would share a mistake in it.
 10. **One study, one month, one AI product.** Nothing here says that AI replaces friends, or that it is as good.
+
+Found afterwards, on 30 December 2026:
+
+11. **The verdict hangs on one answer.** If one more person had added the AI, 35 to 19, our test would have passed our cutoff (p = 0.0402). Other usual tests of 34 to 19 land on both sides of it: the likelihood-ratio test gives 0.0380, the chi-squared test 0.0394, the mid-p version of our own test 0.0402, the chi-squared test with continuity correction 0.0545. We tried them only afterwards, so they do not count. The test that we fixed before does.
+12. **"Our guess was right" says little.** Adding the AI takes one changed tick, switching to only the AI at least two. So even if people changed their ticks at random, we would expect more adding than switching.
